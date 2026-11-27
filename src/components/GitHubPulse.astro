@@ -1,130 +1,170 @@
 ---
-// Live Engineering Pulse — renders static curated baseline immediately, then hydrates live from /api/pulse
+// Live GitHub Pulse — renders static baseline immediately in a git-log terminal aesthetic,
+// then hydrates live from /api/pulse.
 ---
 
-<div class="pulse-box" data-github-pulse>
-  <div class="pulse-head">
-    <span class="pulse-title font-mono-meta">github.com/AryanHamedani</span>
-    <span class="pulse-status font-mono-meta" data-pulse-status>
+<div class="pulse-term" data-github-pulse>
+  <div class="pulse-term__bar">
+    <span class="pulse-term__cmd font-mono-meta">
+      <span class="pulse-term__prompt">$</span> gh repo list AryanHamedani --sort pushed --limit 5
+    </span>
+    <span class="pulse-term__status font-mono-meta" data-pulse-status>
       <span class="pulse-dot" aria-hidden="true"></span>
-      <span>Live feed</span>
+      <span>live</span>
     </span>
   </div>
 
-  <div class="pulse-list" data-pulse-body>
-    <a class="pulse-item" href="https://github.com/AryanHamedani/django-signet" target="_blank" rel="noopener noreferrer">
-      <div class="pulse-item__top">
-        <span class="pulse-item__name font-mono-meta">django-signet</span>
-        <span class="pulse-item__meta font-mono-meta">Python</span>
-      </div>
-      <p class="pulse-item__desc">Signed tokens and verification primitives for Django applications.</p>
+  <div class="pulse-log" data-pulse-body>
+    <a class="pulse-row" href="https://github.com/AryanHamedani/django-signet" target="_blank" rel="noopener noreferrer">
+      <span class="pulse-row__lang font-mono-meta">Python</span>
+      <span class="pulse-row__main">
+        <span class="pulse-row__name">django-signet</span>
+        <span class="pulse-row__desc">Signed tokens and verification primitives for Django applications.</span>
+      </span>
+      <span class="pulse-row__time font-mono-meta">active</span>
     </a>
-    <a class="pulse-item" href="https://github.com/AryanHamedani/quarry" target="_blank" rel="noopener noreferrer">
-      <div class="pulse-item__top">
-        <span class="pulse-item__name font-mono-meta">quarry</span>
-        <span class="pulse-item__meta font-mono-meta">Go</span>
-      </div>
-      <p class="pulse-item__desc">Command-line query and inspection tooling for production data workflows.</p>
+    <a class="pulse-row" href="https://github.com/AryanHamedani/quarry" target="_blank" rel="noopener noreferrer">
+      <span class="pulse-row__lang font-mono-meta">Go</span>
+      <span class="pulse-row__main">
+        <span class="pulse-row__name">quarry</span>
+        <span class="pulse-row__desc">Command-line query and inspection tooling for production data workflows.</span>
+      </span>
+      <span class="pulse-row__time font-mono-meta">active</span>
     </a>
-    <a class="pulse-item" href="https://github.com/AryanHamedani/sidetunnel" target="_blank" rel="noopener noreferrer">
-      <div class="pulse-item__top">
-        <span class="pulse-item__name font-mono-meta">sidetunnel</span>
-        <span class="pulse-item__meta font-mono-meta">Go</span>
-      </div>
-      <p class="pulse-item__desc">Lightweight split-tunnel networking helper for development environments.</p>
+    <a class="pulse-row" href="https://github.com/AryanHamedani/sidetunnel" target="_blank" rel="noopener noreferrer">
+      <span class="pulse-row__lang font-mono-meta">Go</span>
+      <span class="pulse-row__main">
+        <span class="pulse-row__name">sidetunnel</span>
+        <span class="pulse-row__desc">Lightweight split-tunnel networking helper for development environments.</span>
+      </span>
+      <span class="pulse-row__time font-mono-meta">active</span>
     </a>
   </div>
 </div>
 
 <style>
-  .pulse-box {
-    background: var(--bg-surface);
+  .pulse-term {
+    background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--r-lg, 8px);
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
   }
 
-  .pulse-head {
+  .pulse-term__bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 12px;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    background-color: var(--bg-sunken);
     border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.75rem;
   }
 
-  .pulse-title {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
+  .pulse-term__cmd {
+    color: var(--ink-secondary);
+    overflow-x: auto;
+    white-space: nowrap;
   }
 
-  .pulse-status {
+  .pulse-term__prompt {
+    color: var(--accent);
+    margin-inline-end: 0.3rem;
+  }
+
+  .pulse-term__status {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: var(--muted);
+    gap: 0.4rem;
+    color: var(--ink-muted);
+    flex-shrink: 0;
   }
 
   .pulse-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--ok);
+    background-color: var(--ok);
   }
 
-  .pulse-dot-stale {
-    background: var(--warn);
+  :global(.pulse-dot-stale) {
+    background-color: var(--warn);
   }
 
-  .pulse-list {
+  .pulse-log {
     display: flex;
     flex-direction: column;
-    gap: 10px;
   }
 
-  :global(.pulse-item) {
-    display: block;
-    padding: 12px 14px;
-    background: var(--bg-canvas);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--r-sm, 4px);
+  :global(.pulse-row) {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
     text-decoration: none;
-    transition: border-color 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-bottom: 1px solid var(--border-subtle);
+    border-inline-start: 2px solid transparent;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
   }
 
-  :global(.pulse-item:hover) {
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
+  :global(.pulse-row:last-child) {
+    border-bottom: 0;
   }
 
-  :global(.pulse-item__top) {
+  :global(.pulse-row:hover) {
+    background-color: var(--bg-elevated);
+    border-inline-start-color: var(--accent);
+  }
+
+  :global(.pulse-row__lang) {
+    font-size: 0.75rem;
+    color: var(--cyan);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.pulse-row__main) {
+    min-width: 0;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    flex-direction: column;
+    gap: 0.15rem;
   }
 
-  :global(.pulse-item__name) {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
+  :global(.pulse-row__name) {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-display);
   }
 
-  :global(.pulse-item__meta) {
-    font-size: 13px;
-    color: var(--muted);
+  :global(.pulse-row:hover .pulse-row__name) {
+    color: var(--accent);
   }
 
-  :global(.pulse-item__desc) {
-    margin: 4px 0 0;
-    font-size: 14px;
-    line-height: 1.45;
-    color: var(--muted);
+  :global(.pulse-row__desc) {
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+  }
+
+  :global(.pulse-row__time) {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639px) {
+    :global(.pulse-row) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    :global(.pulse-row__lang) {
+      grid-column: 1 / -1;
+    }
   }
 </style>
 
@@ -180,44 +220,45 @@
       dot.className = dotClass;
       dot.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
-      label.textContent = source === 'fallback' ? 'Cached' : stale ? 'Stale cache' : 'Synced';
+      label.textContent = source === 'fallback' ? 'cached' : stale ? 'stale cache' : 'synced';
       statusEl.append(dot, label);
 
       bodyEl.innerHTML = '';
-      repos.slice(0, 3).forEach((repo) => {
+      repos.slice(0, 5).forEach((repo) => {
         const a = document.createElement('a');
-        a.className = 'pulse-item';
+        a.className = 'pulse-row';
         a.href = repo.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
 
-        const top = document.createElement('div');
-        top.className = 'pulse-item__top';
+        const lang = document.createElement('span');
+        lang.className = 'pulse-row__lang font-mono-meta';
+        lang.textContent = repo.language || 'misc';
+
+        const main = document.createElement('span');
+        main.className = 'pulse-row__main';
+
         const name = document.createElement('span');
-        name.className = 'pulse-item__name font-mono-meta';
+        name.className = 'pulse-row__name';
         name.textContent = repo.name;
-
-        const meta = document.createElement('span');
-        meta.className = 'pulse-item__meta font-mono-meta';
-        const parts: string[] = [];
-        if (repo.language) parts.push(repo.language);
-        parts.push(timeAgo(repo.pushedAt));
-        meta.textContent = parts.join(' · ');
-
-        top.append(name, meta);
-        a.appendChild(top);
+        main.appendChild(name);
 
         if (repo.description) {
-          const desc = document.createElement('p');
-          desc.className = 'pulse-item__desc';
+          const desc = document.createElement('span');
+          desc.className = 'pulse-row__desc';
           desc.textContent = repo.description;
-          a.appendChild(desc);
+          main.appendChild(desc);
         }
 
+        const time = document.createElement('span');
+        time.className = 'pulse-row__time font-mono-meta';
+        time.textContent = timeAgo(repo.pushedAt);
+
+        a.append(lang, main, time);
         bodyEl.appendChild(a);
       });
     } catch {
-      // Keep static curated baseline
+      // Keep static baseline
     }
   }
 

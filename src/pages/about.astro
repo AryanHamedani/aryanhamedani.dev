@@ -1,23 +1,33 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
 import { profile } from '../data/profile';
 ---
 
 <BaseLayout
   title="About"
-  description="Background, engineering timeline, technical stack, and resume for Aryan Hamedani."
+  description="Background, engineering timeline, technical stack, location, availability, and resume for Aryan Hamedani."
 >
   <div class="container-editorial page-shell">
     <div class="container-reading">
       <header class="page-header">
-        <span class="eyebrow">About</span>
+        <span class="eyebrow">~/about</span>
         <h1 class="page-title">{profile.name}</h1>
-        <p class="page-role font-mono-meta">
-          {profile.role} · {profile.location}
-        </p>
-        <p class="page-availability font-mono-meta">
-          {profile.availability}
-        </p>
+
+        <dl class="about-kv font-mono-meta">
+          <div class="about-kv__row">
+            <dt>role</dt>
+            <dd>{profile.role}</dd>
+          </div>
+          <div class="about-kv__row">
+            <dt>location</dt>
+            <dd>{profile.location} ({profile.timezone})</dd>
+          </div>
+          <div class="about-kv__row">
+            <dt>availability</dt>
+            <dd class="kv-ok">{profile.availability}</dd>
+          </div>
+        </dl>
 
         <div class="bio-stack">
           {profile.bio.map((paragraph) => <p>{paragraph}</p>)}
@@ -25,19 +35,40 @@ import { profile } from '../data/profile';
 
         <div class="about-actions">
           <a href={profile.resumePath} class="btn btn-primary" download>
-            Download Resume PDF
+            <Icon name="file" size={14} />
+            <span>download resume.pdf</span>
           </a>
-          <a href="/contact" class="btn btn-secondary">Contact Me</a>
-          <a href="/now" class="btn btn-ghost font-mono-meta" style="font-size: 0.8125rem;">
-            What I'm doing /now →
-          </a>
+          <a href="/setup" class="btn btn-secondary">~/setup</a>
+          <a href="/contact" class="btn btn-secondary">~/contact</a>
+          <a href="/now" class="btn btn-ghost">~/now →</a>
+        </div>
+
+        <div class="about-channels">
+          {
+            profile.social
+              .filter((item) => item.icon !== 'rss')
+              .map((item) => (
+                <a
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  class="about-channel-pill"
+                >
+                  <Icon name={item.icon} size={13} />
+                  <span>{item.handle}</span>
+                </a>
+              ))
+          }
         </div>
       </header>
 
       <!-- Timeline -->
       <section class="about-section" aria-labelledby="timeline-heading">
-        <span class="eyebrow">Experience</span>
-        <h2 id="timeline-heading" class="section-title">Career Timeline</h2>
+        <div class="term-section-head">
+          <h2 id="timeline-heading" class="term-section-title">
+            <span class="sec-prefix">## 01 /</span>EXPERIENCE
+          </h2>
+        </div>
 
         <div class="timeline-list">
           {
@@ -48,7 +79,7 @@ import { profile } from '../data/profile';
                     <h3 class="timeline-org">
                       {item.organizationUrl ? (
                         <a href={item.organizationUrl} target="_blank" rel="noopener noreferrer">
-                          {item.organization}
+                          {item.organization} ↗
                         </a>
                       ) : (
                         item.organization
@@ -90,8 +121,11 @@ import { profile } from '../data/profile';
 
       <!-- Skills -->
       <section class="about-section" aria-labelledby="skills-heading">
-        <span class="eyebrow">Capabilities</span>
-        <h2 id="skills-heading" class="section-title">Technical Stack</h2>
+        <div class="term-section-head">
+          <h2 id="skills-heading" class="term-section-title">
+            <span class="sec-prefix">## 02 /</span>TECHNICAL STACK
+          </h2>
+        </div>
 
         <div class="skills-grid">
           {
@@ -111,8 +145,11 @@ import { profile } from '../data/profile';
 
       <!-- Education -->
       <section class="about-section" aria-labelledby="edu-heading">
-        <span class="eyebrow">Background</span>
-        <h2 id="edu-heading" class="section-title">Education</h2>
+        <div class="term-section-head">
+          <h2 id="edu-heading" class="term-section-title">
+            <span class="sec-prefix">## 03 /</span>EDUCATION
+          </h2>
+        </div>
 
         <div class="surface-card edu-card">
           <div class="edu-top">
@@ -127,7 +164,7 @@ import { profile } from '../data/profile';
       <!-- Personal Note -->
       <section class="about-section" aria-labelledby="personal-heading">
         <div class="surface-well personal-card">
-          <span class="eyebrow">Personal Note</span>
+          <span class="eyebrow">off the clock</span>
           <h2 id="personal-heading" class="personal-title">{profile.personalNote.title}</h2>
           <div class="personal-body">
             {profile.personalNote.paragraphs.map((p) => <p>{p}</p>)}
@@ -139,30 +176,64 @@ import { profile } from '../data/profile';
 </BaseLayout>
 
 <style>
-  .page-shell {
-    padding-top: 3.5rem;
+  .page-header {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .page-title {
-    margin: 0.65rem 0 0;
-    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
     font-weight: 700;
   }
 
-  .page-role {
-    margin: 0.5rem 0 0;
-    font-size: 0.84375rem;
+  .about-kv {
+    margin: 1.1rem 0 0;
+    padding: 0.85rem 1rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-inline-start: 2px solid var(--accent);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+  }
+
+  .about-kv__row {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 520px) {
+    .about-kv__row {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+
+  .about-kv dt {
     color: var(--ink-muted);
   }
 
+  .about-kv dd {
+    margin: 0;
+    color: var(--ink-display);
+  }
+
+  .kv-ok {
+    color: var(--ok) !important;
+  }
+
   .bio-stack {
-    margin-top: 1.5rem;
+    margin-top: 1.35rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    font-size: 1.03125rem;
+    gap: 0.95rem;
+    font-size: 0.9375rem;
     color: var(--ink-primary);
-    line-height: 1.78;
+    line-height: 1.75;
   }
 
   .bio-stack p {
@@ -170,43 +241,63 @@ import { profile } from '../data/profile';
   }
 
   .about-actions {
-    margin-top: 1.75rem;
+    margin-top: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
+  }
+
+  .about-channels {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .about-channel-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+
+  .about-channel-pill:hover {
+    color: var(--accent);
+    border-color: var(--accent);
   }
 
   .about-section {
-    margin-top: 4rem;
-  }
-
-  .section-title {
-    margin: 0.45rem 0 1.5rem;
-    font-size: 1.5rem;
-    font-weight: 600;
+    margin-top: 3rem;
   }
 
   .timeline-list {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
   .timeline-card {
-    padding: 1.5rem;
+    padding: 1.25rem 1.35rem;
   }
 
   .timeline-head {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.65rem;
   }
 
   .timeline-org {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 1rem;
     font-weight: 600;
   }
 
@@ -221,8 +312,8 @@ import { profile } from '../data/profile';
 
   .timeline-role {
     margin-top: 0.2rem;
-    font-size: 0.9375rem;
-    color: var(--ink-secondary);
+    font-size: 0.84375rem;
+    color: var(--cyan);
   }
 
   .timeline-meta {
@@ -234,16 +325,22 @@ import { profile } from '../data/profile';
     gap: 0.15rem;
   }
 
+  @media (max-width: 560px) {
+    .timeline-meta {
+      align-items: flex-start;
+    }
+  }
+
   .progression-strip {
-    margin-top: 1rem;
-    padding: 0.625rem 0.875rem;
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.8rem;
     background-color: var(--bg-sunken);
     border: 1px solid var(--border-subtle);
     border-inline-start: 2px solid var(--accent);
     border-radius: var(--radius-sm);
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.25rem;
   }
 
   .progression-item {
@@ -260,27 +357,28 @@ import { profile } from '../data/profile';
   }
 
   .timeline-summary {
-    margin: 1rem 0 0;
-    font-size: 0.9375rem;
+    margin: 0.85rem 0 0;
+    font-size: 0.875rem;
     color: var(--ink-secondary);
     line-height: 1.65;
   }
 
   .timeline-highlights {
-    margin: 0.875rem 0 0;
-    padding-inline-start: 1.25rem;
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.2rem;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    font-size: 0.90625rem;
+    gap: 0.4rem;
+    font-size: 0.84375rem;
     color: var(--ink-primary);
     line-height: 1.62;
+    list-style-type: square;
   }
 
   .skills-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
   @media (min-width: 640px) {
@@ -290,25 +388,25 @@ import { profile } from '../data/profile';
   }
 
   .skill-card {
-    padding: 1.25rem;
+    padding: 1.1rem;
   }
 
   .skill-cat {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.65rem;
     font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+    color: var(--accent);
   }
 
   .skill-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
   .edu-card {
-    padding: 1.375rem;
+    padding: 1.2rem 1.35rem;
   }
 
   .edu-top {
@@ -320,7 +418,7 @@ import { profile } from '../data/profile';
 
   .edu-inst {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: 0.98rem;
     font-weight: 600;
   }
 
@@ -331,33 +429,33 @@ import { profile } from '../data/profile';
 
   .edu-program {
     margin-top: 0.25rem;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     color: var(--ink-secondary);
   }
 
   .edu-note {
-    margin: 0.6rem 0 0;
-    font-size: 0.875rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
     color: var(--ink-muted);
   }
 
   .personal-card {
-    padding: 1.75rem;
+    padding: 1.4rem;
   }
 
   .personal-title {
-    margin: 0.5rem 0 1rem;
-    font-size: 1.25rem;
+    margin: 0.45rem 0 0.85rem;
+    font-size: 1.05rem;
     font-weight: 600;
   }
 
   .personal-body {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
-    font-size: 0.96875rem;
+    gap: 0.75rem;
+    font-size: 0.875rem;
     color: var(--ink-secondary);
-    line-height: 1.75;
+    line-height: 1.72;
   }
 
   .personal-body p {

@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CommentsSection from '../../components/CommentsSection.astro';
-import { estimateReadingTime, formatDate } from '../../lib/format';
+import { estimateReadingTime, formatIsoDate } from '../../lib/format';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing', ({ data }) => !data.draft);
@@ -21,19 +21,19 @@ const { Content } = await render(post);
   description={post.data.description}
   ogType="article"
 >
-  <article class="container-editorial post-shell">
+  <article class="container-editorial page-shell">
     <div class="container-reading">
-      <a href="/writing" class="back-link font-mono-meta">← All Writing</a>
+      <a href="/writing" class="back-link font-mono-meta">← cd ~/writing</a>
 
       <header class="post-header">
         <div class="post-meta-row font-mono-meta">
           <time datetime={post.data.pubDate.toISOString()}>
-            {formatDate(post.data.pubDate, 'en')}
+            {formatIsoDate(post.data.pubDate)}
           </time>
           {post.data.updatedDate && (
             <>
               <span aria-hidden="true">·</span>
-              <span>Updated {formatDate(post.data.updatedDate, 'en')}</span>
+              <span>updated {formatIsoDate(post.data.updatedDate)}</span>
             </>
           )}
           <span aria-hidden="true">·</span>
@@ -62,27 +62,23 @@ const { Content } = await render(post);
 </BaseLayout>
 
 <style>
-  .post-shell {
-    padding-top: 2.75rem;
-  }
-
   .back-link {
     display: inline-flex;
     align-items: center;
     font-size: 0.8125rem;
     color: var(--ink-muted);
     text-decoration: none;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     transition: color 140ms ease;
   }
 
   .back-link:hover {
-    color: var(--ink-display);
+    color: var(--accent);
   }
 
   .post-header {
-    padding-bottom: 2rem;
-    margin-bottom: 2.25rem;
+    padding-bottom: 1.75rem;
+    margin-bottom: 2rem;
     border-bottom: 1px solid var(--border-subtle);
   }
 
@@ -90,28 +86,28 @@ const { Content } = await render(post);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.5rem;
     font-size: 0.75rem;
     color: var(--ink-muted);
   }
 
   .post-title {
-    margin: 0.75rem 0 0;
-    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    margin: 0.65rem 0 0;
+    font-size: clamp(1.5rem, 3.2vw, 2rem);
     font-weight: 700;
   }
 
   .post-description {
-    margin: 0.9rem 0 0;
-    font-size: 1.0625rem;
+    margin: 0.8rem 0 0;
+    font-size: 0.9375rem;
     color: var(--ink-secondary);
-    line-height: 1.75;
+    line-height: 1.7;
   }
 
   .post-tags {
-    margin-top: 1.25rem;
+    margin-top: 1.1rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.4rem;
   }
 </style>

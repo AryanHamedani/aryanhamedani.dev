@@ -1,7 +1,23 @@
+export type IconName =
+  | 'github'
+  | 'linkedin'
+  | 'x'
+  | 'telegram'
+  | 'email'
+  | 'phone'
+  | 'rss'
+  | 'search'
+  | 'terminal'
+  | 'sun'
+  | 'moon'
+  | 'file'
+  | 'external';
+
 export interface SocialLink {
   label: string;
   href: string;
   handle: string;
+  icon: IconName;
   external: boolean;
 }
 
@@ -38,6 +54,7 @@ export interface Profile {
   timezone: string;
   availability: string;
   email: string;
+  phone: string;
   resumePath: string;
   siteUrl: string;
   bio: string[];
@@ -64,19 +81,20 @@ export interface Profile {
 export const profile: Profile = {
   name: 'Aryan Hamedani',
   role: 'Backend Systems Engineer & Technical Manager',
-  headline: 'Aryan Hamedani, Backend Systems Engineer',
+  headline: 'Aryan Hamedani',
   subheadline:
-    "Engineering manager and systems programmer leading Dobare's 80-app Django monolith, PostgreSQL migrations, Go and Kafka messaging pipelines, and 45-pod Kubernetes infrastructure.",
+    'Backend & distributed systems engineer building and debugging production Python/Django monoliths, Go/Kafka messaging pipelines, PostgreSQL migrations, and Kubernetes clusters. Writing technical postmortems, architecture notes, and small Linux/CLI tools.',
   location: 'Tehran, Iran',
   timezone: 'Asia/Tehran',
   availability: 'Open to remote roles while remaining in Iran.',
   email: 'aryn.hmd@gmail.com',
+  phone: '+98 922 287 6939',
   resumePath: '/assets/Aryan-Hamedani-Resume.pdf',
   siteUrl: 'https://aryanhamedani.dev',
   bio: [
     'I build and operate backend systems that have to stay dependable while the product, data model, and engineering team change underneath them.',
     'At Idekavan, I lead the engineering team behind Dobare — a multi-tenant customer-loyalty platform for Iranian SMBs — and spend my time split between hands-on architecture, production reliability, mentoring, and working with product and executive stakeholders on technical priorities and unit economics.',
-    'Most of my work sits in Python (Django, DRF, FastAPI, Celery), Go, PostgreSQL, Kafka, and Kubernetes. Outside product work, I build small, practical tools for Linux, networking, and developer workflows.',
+    'Most of my work sits in Python (Django, DRF, FastAPI, Celery), Go, PostgreSQL, Kafka, and Kubernetes. Alongside traditional systems engineering, I practice agent-accelerated development—multi-agent parallel orchestration, isolated git worktrees, MCP tooling, and verification-first review loops—to ship high-rigor systems faster without lowering the engineering bar.',
   ],
   personalNote: {
     title: 'Tehran & Shadow',
@@ -87,27 +105,52 @@ export const profile: Profile = {
   },
   social: [
     {
+      label: 'Email',
+      href: 'mailto:aryn.hmd@gmail.com',
+      handle: 'aryn.hmd@gmail.com',
+      icon: 'email',
+      external: false,
+    },
+    {
+      label: 'Telegram',
+      href: 'https://t.me/tentoria',
+      handle: '@tentoria',
+      icon: 'telegram',
+      external: true,
+    },
+    {
+      label: 'Phone',
+      href: 'tel:+989222876939',
+      handle: '+98 922 287 6939',
+      icon: 'phone',
+      external: false,
+    },
+    {
       label: 'GitHub',
       href: 'https://github.com/AryanHamedani',
       handle: '@AryanHamedani',
+      icon: 'github',
       external: true,
     },
     {
       label: 'LinkedIn',
       href: 'https://linkedin.com/in/aryan-hamedani',
       handle: 'in/aryan-hamedani',
+      icon: 'linkedin',
       external: true,
     },
     {
-      label: 'Email',
-      href: 'mailto:aryn.hmd@gmail.com',
-      handle: 'aryn.hmd@gmail.com',
-      external: false,
+      label: 'X',
+      href: 'https://x.com/0xAryanH',
+      handle: '@0xAryanH',
+      icon: 'x',
+      external: true,
     },
     {
       label: 'RSS',
       href: '/rss.xml',
       handle: '/rss.xml',
+      icon: 'rss',
       external: false,
     },
   ],
@@ -115,7 +158,6 @@ export const profile: Profile = {
     {
       organization: 'Idekavan Group (Dobare)',
       organizationUrl: 'https://idekavan.com',
-      // TODO: confirm with Aryan — exact title & confirm Aug 2023 – Present (with Mar 2024 promotion) to close the Sep 2023–Feb 2024 gap in the resume header
       role: 'Technical Manager & Backend Engineer',
       period: 'Aug 2023 – Present',
       location: 'Tehran, Iran',
@@ -126,7 +168,6 @@ export const profile: Profile = {
         { role: 'Backend Developer', period: 'Aug 2023 – Feb 2024' },
       ],
       highlights: [
-        // TODO: confirm with Aryan — comfort publishing metrics not verifiable from git alone (99.9% availability, ~300 active merchant sites, 85–95% query load reduction, ~30% cluster resource reduction, and whether ~20× revenue growth stays resume-only)
         'Refactored a brownfield Django monolith in production into ~80 bounded-context apps with isolated Celery queues across ~45 Kubernetes pods, completing a live MongoDB → PostgreSQL cutover above 99.9% availability.',
         'Designed a single domain payment interface unifying nine Iranian payment gateways with verification registries and unique pending-intent constraints.',
         'Hardened the cross-product Go / Kafka messaging service with deferred webhook reconciliation, per-provider queue and transport isolation, and targeted caching (85–95% lower analytic-store query load).',
@@ -139,7 +180,6 @@ export const profile: Profile = {
       organization: 'Idekavan Group',
       organizationUrl: 'https://idekavan.com',
       role: 'Software Engineering Intern',
-      // TODO: confirm with Aryan — internship start: May 2023 (HamGit onboarding May 29) vs June 2023 (resume)
       period: 'Jun 2023 – Aug 2023',
       location: 'Tehran, Iran',
       summary:
@@ -202,6 +242,10 @@ export const profile: Profile = {
       category: 'Architecture & Leadership',
       items: ['Domain-Driven Design', 'Modular Monoliths', 'Zero-Downtime Migrations', 'Multi-Tenant SaaS', 'Hiring & Mentorship', 'SDLC Ownership'],
     },
+    {
+      category: 'Agent-Accelerated Engineering',
+      items: ['Multi-Agent Orchestration', 'Isolated Git Worktrees', 'MCP Tooling', 'Claude Code Workflows', 'Verification-First Loops', 'Adversarial Review'],
+    },
   ],
   now: {
     updatedAt: '2026-11',
@@ -214,14 +258,14 @@ export const profile: Profile = {
           'Scaling multi-tenant backend workflows, tightening observability across async queues, and keeping operational complexity proportional to team size.',
       },
       {
+        area: 'Agent-Accelerated Workflows',
+        detail:
+          'Refining multi-agent parallel workflows with isolated worktrees, strict verification gates, and custom MCP/Claude Code tooling.',
+      },
+      {
         area: 'Open-Source Tooling',
         detail:
           'Maintaining django-signet, quarry, sidetunnel, and the 911 precision dark-theme suite for Linux and terminal workflows.',
-      },
-      {
-        area: 'Writing',
-        detail:
-          'Documenting practical lessons from brownfield migrations, payment idempotency, and operating messaging pipelines under uneven third-party latency.',
       },
       {
         area: 'Away from the Keyboard',

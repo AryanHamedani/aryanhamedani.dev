@@ -11,7 +11,7 @@ interface CommandItem {
   id: string;
   title: string;
   subtitle: string;
-  group: 'Pages' | 'Case Studies' | 'Writing' | 'Projects' | 'Actions';
+  group: 'Pages' | 'Systems' | 'Writing' | 'Projects' | 'Actions';
   href?: string;
   external?: boolean;
   action?: 'toggle-theme' | 'copy-email';
@@ -19,23 +19,24 @@ interface CommandItem {
 }
 
 const items: CommandItem[] = [
-  { id: 'page-home', title: 'Home', subtitle: 'Overview & live engineering pulse', group: 'Pages', href: '/', keywords: 'home index start' },
-  { id: 'page-work', title: 'Work & Case Studies', subtitle: 'Production architecture & systems engineering', group: 'Pages', href: '/work', keywords: 'work case studies architecture dobare idekavan' },
-  { id: 'page-projects', title: 'Open-Source Lab', subtitle: 'Curated open-source projects & tooling', group: 'Pages', href: '/projects', keywords: 'projects oss github repos' },
-  { id: 'page-writing', title: 'Writing', subtitle: 'Technical essays & field notes', group: 'Pages', href: '/writing', keywords: 'writing blog essays articles' },
-  { id: 'page-books', title: 'Books', subtitle: 'Reading log, technical books & verdicts', group: 'Pages', href: '/books', keywords: 'books reading library reviews notes' },
-  { id: 'page-notes', title: 'Peer Notes', subtitle: 'What colleagues say about working with Aryan', group: 'Pages', href: '/notes', keywords: 'notes testimonials peers colleagues recommendations' },
-  { id: 'page-ask', title: 'Ask / AMA', subtitle: 'Public Q&A, topic suggestions, or anonymous feedback', group: 'Pages', href: '/ask', keywords: 'ask ama questions feedback suggestions' },
-  { id: 'page-about', title: 'About', subtitle: 'Background, timeline & resume', group: 'Pages', href: '/about', keywords: 'about bio career timeline resume' },
-  { id: 'page-now', title: 'Now', subtitle: 'Current focus & what I am working on', group: 'Pages', href: '/now', keywords: 'now current focus' },
-  { id: 'page-contact', title: 'Contact', subtitle: 'Hiring, consulting, or saying hi', group: 'Pages', href: '/contact', keywords: 'contact email hire consulting' },
+  { id: 'page-home', title: '~/', subtitle: 'Home · Systems, writing, live pulse', group: 'Pages', href: '/', keywords: 'home index start' },
+  { id: 'page-work', title: '~/work', subtitle: 'Production architecture & systems case studies', group: 'Pages', href: '/work', keywords: 'work case studies architecture dobare idekavan' },
+  { id: 'page-writing', title: '~/writing', subtitle: 'Technical postmortems, essays & field notes', group: 'Pages', href: '/writing', keywords: 'writing blog essays articles' },
+  { id: 'page-projects', title: '~/projects', subtitle: 'Open-source packages, CLIs & Linux utilities', group: 'Pages', href: '/projects', keywords: 'projects oss github repos' },
+  { id: 'page-setup', title: '~/setup', subtitle: 'Omarchy, Hyprland, Neovim, foot, herdr & agent-accelerated workflow', group: 'Pages', href: '/setup', keywords: 'setup uses workstation linux omarchy hyprland neovim foot herdr claude agents' },
+  { id: 'page-books', title: '~/books', subtitle: 'Reading log, technical books & verdicts', group: 'Pages', href: '/books', keywords: 'books reading library reviews notes' },
+  { id: 'page-notes', title: '~/notes', subtitle: 'Peer notes from engineers & teammates', group: 'Pages', href: '/notes', keywords: 'notes testimonials peers colleagues recommendations' },
+  { id: 'page-ask', title: '~/ask', subtitle: 'Public technical Q&A, topics, or anonymous feedback', group: 'Pages', href: '/ask', keywords: 'ask ama questions feedback suggestions' },
+  { id: 'page-about', title: '~/about', subtitle: 'Background, timeline, stack, location & resume', group: 'Pages', href: '/about', keywords: 'about bio career timeline resume' },
+  { id: 'page-now', title: '~/now', subtitle: 'Current engineering focus', group: 'Pages', href: '/now', keywords: 'now current focus' },
+  { id: 'page-contact', title: '~/contact', subtitle: 'Hiring, consulting, or direct note', group: 'Pages', href: '/contact', keywords: 'contact email hire consulting' },
   ...workEntries
     .sort((a, b) => a.data.order - b.data.order)
     .map((entry) => ({
       id: `work-${entry.id}`,
       title: entry.data.title,
       subtitle: `${entry.data.company} · ${entry.data.period}`,
-      group: 'Case Studies' as const,
+      group: 'Systems' as const,
       href: `/work/${entry.id}`,
       keywords: `${entry.data.title} ${entry.data.summary} ${entry.data.stack.join(' ')}`,
     })),
@@ -44,10 +45,10 @@ const items: CommandItem[] = [
     .map((entry) => ({
       id: `writing-${entry.id}`,
       title: entry.data.title,
-      subtitle: entry.data.tags.slice(0, 3).join(' · ') || 'Essay',
+      subtitle: entry.data.tags.slice(0, 3).map((t) => `#${t}`).join(' ') || 'Essay',
       group: 'Writing' as const,
       href: `/writing/${entry.id}`,
-      keywords: `${entry.data.title} ${entry.data.description} ${entry.data.tags.join(' ')} ${entry.data.lang}`,
+      keywords: `${entry.data.title} ${entry.data.description} ${entry.data.tags.join(' ')}`,
     })),
   ...projectEntries
     .sort((a, b) => a.data.order - b.data.order)
@@ -71,7 +72,7 @@ const items: CommandItem[] = [
   {
     id: 'action-theme',
     title: 'Toggle Dark / Light Theme',
-    subtitle: 'Switch between Cool Grey Light and Obsidian Dark',
+    subtitle: 'Switch between Terminal Dark and Paper Light',
     group: 'Actions',
     action: 'toggle-theme',
     keywords: 'theme dark light mode appearance',
@@ -109,15 +110,12 @@ const items: CommandItem[] = [
     aria-label="Command palette"
   >
     <div class="cmd-search-row">
-      <svg class="cmd-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
-      </svg>
+      <span class="cmd-prompt" aria-hidden="true">:</span>
       <input
         id="command-palette-input"
         type="text"
         class="cmd-input"
-        placeholder="Search case studies, essays, projects, or actions..."
+        placeholder="jump to page, postmortem, repo, or action..."
         autocomplete="off"
         spellcheck="false"
         aria-label="Search site and commands"
@@ -129,8 +127,9 @@ const items: CommandItem[] = [
     </div>
 
     <div class="cmd-footer">
-      <span class="font-mono-meta">↑↓ Navigate</span>
-      <span class="font-mono-meta">↵ Select</span>
+      <span class="font-mono-meta">↑/↓ move</span>
+      <span class="font-mono-meta">Enter open</span>
+      <span class="font-mono-meta">Esc close</span>
       <span class="font-mono-meta" id="command-palette-status"></span>
     </div>
   </div>
@@ -158,10 +157,10 @@ const items: CommandItem[] = [
 
   .cmd-dialog {
     width: 100%;
-    max-width: 600px;
+    max-width: 620px;
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-elevated);
     overflow: hidden;
   }
@@ -169,13 +168,16 @@ const items: CommandItem[] = [
   .cmd-search-row {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.875rem 1rem;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
     border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--bg-canvas);
   }
 
-  .cmd-search-icon {
-    color: var(--ink-muted);
+  .cmd-prompt {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1rem;
     flex-shrink: 0;
   }
 
@@ -184,8 +186,8 @@ const items: CommandItem[] = [
     background: transparent;
     border: 0;
     color: var(--ink-display);
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
     outline: none;
   }
 
@@ -196,9 +198,9 @@ const items: CommandItem[] = [
   .cmd-esc {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    padding: 0.15rem 0.4rem;
+    padding: 0.12rem 0.35rem;
     color: var(--ink-muted);
-    background-color: var(--bg-sunken);
+    background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
   }
@@ -206,11 +208,11 @@ const items: CommandItem[] = [
   .cmd-results {
     max-height: min(56vh, 420px);
     overflow-y: auto;
-    padding: 0.5rem;
+    padding: 0.45rem;
   }
 
   :global(.cmd-group-label) {
-    padding: 0.5rem 0.625rem 0.25rem;
+    padding: 0.5rem 0.625rem 0.2rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     text-transform: uppercase;
@@ -224,14 +226,14 @@ const items: CommandItem[] = [
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.5625rem 0.625rem;
-    border-radius: var(--radius-md);
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--radius-sm);
     border: 1px solid transparent;
     background: transparent;
     color: var(--ink-primary);
     text-align: left;
     cursor: pointer;
-    font-family: inherit;
+    font-family: var(--font-mono);
   }
 
   :global(.cmd-item:hover),
@@ -249,11 +251,11 @@ const items: CommandItem[] = [
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0.1rem;
   }
 
   :global(.cmd-item-title) {
-    font-size: 0.875rem;
+    font-size: 0.84375rem;
     font-weight: 500;
     color: var(--ink-display);
     overflow: hidden;
@@ -272,14 +274,14 @@ const items: CommandItem[] = [
   :global(.cmd-item-badge) {
     flex-shrink: 0;
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--ink-muted);
+    font-size: 0.72rem;
+    color: var(--accent);
   }
 
   :global(.cmd-empty) {
-    padding: 2rem 1rem;
+    padding: 1.75rem 1rem;
     text-align: center;
-    font-size: 0.875rem;
+    font-size: 0.84375rem;
     color: var(--ink-muted);
   }
 
@@ -287,10 +289,10 @@ const items: CommandItem[] = [
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    padding: 0.625rem 1rem;
+    padding: 0.55rem 1rem;
     border-top: 1px solid var(--border-subtle);
     background-color: var(--bg-sunken);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--ink-muted);
   }
 
@@ -345,7 +347,7 @@ const items: CommandItem[] = [
     groups.forEach((entries, groupName) => {
       const label = document.createElement('div');
       label.className = 'cmd-group-label';
-      label.textContent = groupName;
+      label.textContent = `// ${groupName}`;
       resultsEl.appendChild(label);
 
       entries.forEach(({ item, index }) => {
@@ -404,14 +406,14 @@ const items: CommandItem[] = [
   function executeItem(item: CommandItem) {
     if (item.action === 'toggle-theme') {
       window.dispatchEvent(new CustomEvent('toggle-site-theme'));
-      if (statusEl) statusEl.textContent = 'Theme toggled';
+      if (statusEl) statusEl.textContent = 'theme toggled';
       setTimeout(closePalette, 220);
       return;
     }
 
     if (item.action === 'copy-email') {
       navigator.clipboard?.writeText('aryn.hmd@gmail.com').catch(() => {});
-      if (statusEl) statusEl.textContent = 'Copied aryn.hmd@gmail.com';
+      if (statusEl) statusEl.textContent = 'copied aryn.hmd@gmail.com';
       setTimeout(closePalette, 500);
       return;
     }
@@ -483,6 +485,28 @@ const items: CommandItem[] = [
         closePalette();
       }
       return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    const isTyping =
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable);
+
+    if (
+      !isTyping &&
+      (event.key === ':' || event.key === '/') &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey
+    ) {
+      if (backdrop?.hasAttribute('hidden')) {
+        event.preventDefault();
+        openPalette();
+        return;
+      }
     }
 
     if (!backdrop || backdrop.hasAttribute('hidden')) return;

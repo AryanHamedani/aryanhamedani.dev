@@ -11,7 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <header class="page-header">
       <div class="header-row">
         <div>
-          <span class="eyebrow">Operations</span>
+          <span class="eyebrow">~/admin</span>
           <h1 class="page-title">Moderation Queue</h1>
         </div>
         <button type="button" class="btn btn-secondary" id="admin-signout-btn" hidden>
@@ -112,12 +112,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </BaseLayout>
 
 <style>
-  .page-shell {
-    padding-top: 3rem;
-  }
-
   .page-header {
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .header-row {
@@ -129,49 +127,49 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .page-title {
-    margin: 0.65rem 0 0;
-    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 700;
   }
 
   .section-subtitle {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: 0.98rem;
     font-weight: 600;
   }
 
   .auth-card {
     max-width: 520px;
-    padding: 1.5rem;
+    padding: 1.35rem;
   }
 
   .auth-hint {
-    margin: 0.5rem 0 1.25rem;
-    font-size: 0.875rem;
+    margin: 0.5rem 0 1.15rem;
+    font-size: 0.8125rem;
     color: var(--ink-secondary);
   }
 
   .auth-form {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.65rem;
   }
 
   .status-error {
-    margin: 0.75rem 0 0;
-    font-size: 0.875rem;
-    color: var(--accent);
+    margin: 0.65rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--danger);
   }
 
   .invite-panel {
-    padding: 1.5rem;
-    margin-bottom: 1.75rem;
+    padding: 1.35rem;
+    margin-bottom: 1.5rem;
   }
 
   .invite-form {
-    margin-top: 1rem;
+    margin-top: 0.9rem;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.875rem;
+    gap: 0.85rem;
     align-items: end;
   }
 
@@ -182,13 +180,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .invite-result {
-    margin-top: 1rem;
-    padding: 0.875rem 1rem;
+    margin-top: 0.9rem;
+    padding: 0.75rem 0.9rem;
     background-color: var(--bg-sunken);
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
     word-break: break-all;
     color: var(--ok);
   }
@@ -197,8 +195,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 0.9rem;
+    margin-bottom: 1.35rem;
   }
 
   .toolbar-group {
@@ -214,27 +212,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .queue-container {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.35rem;
   }
 
   :global(.queue-group-title) {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.65rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    color: var(--accent);
   }
 
   :global(.queue-card) {
-    padding: 1.25rem;
+    padding: 1.15rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    margin-bottom: 0.875rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.75rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.65rem;
   }
 
   :global(.queue-card-head) {
@@ -250,7 +248,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   :global(.queue-card-body) {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     color: var(--ink-primary);
     white-space: pre-wrap;
   }
@@ -258,17 +256,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   :global(.queue-card-actions) {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
     padding-top: 0.5rem;
     border-top: 1px solid var(--border-subtle);
   }
 
   :global(.queue-empty) {
-    padding: 1.5rem;
+    padding: 1.25rem;
     background-color: var(--bg-sunken);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    font-size: 0.875rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.84375rem;
     color: var(--ink-muted);
   }
 </style>
@@ -367,7 +365,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         const section = document.createElement('section');
         const heading = document.createElement('h3');
         heading.className = 'queue-group-title';
-        heading.textContent = `${title} (${items.length})`;
+        heading.textContent = `// ${title} (${items.length})`;
         section.appendChild(heading);
 
         items.forEach((item) => {

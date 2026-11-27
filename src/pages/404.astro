@@ -2,54 +2,56 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Page Not Found" noIndex={true}>
+<BaseLayout title="404 — Not Found" noIndex={true}>
   <div class="container-editorial not-found-shell">
-    <span class="eyebrow">404</span>
-    <h1 class="not-found-title">This page does not exist.</h1>
+    <span class="eyebrow">exit 404</span>
+    <h1 class="not-found-title">No such file or directory.</h1>
     <p class="not-found-desc">
-      The link may be outdated, or the URL might have a typo. Use the command palette
-      (<kbd>⌘K</kbd>) or return to the homepage.
+      The requested path does not exist or has moved. Press <kbd data-kbd-mod>Ctrl+K</kbd> or
+      <kbd>/</kbd> to jump to any page, or return to the root directory.
     </p>
     <div class="not-found-actions">
-      <a href="/" class="btn btn-primary">Go Home</a>
-      <a href="/work" class="btn btn-secondary">Case Studies</a>
-      <a href="/writing" class="btn btn-secondary">Writing</a>
+      <a href="/" class="btn btn-primary">cd ~/</a>
+      <a href="/work" class="btn btn-secondary">~/work</a>
+      <a href="/writing" class="btn btn-secondary">~/writing</a>
     </div>
   </div>
 </BaseLayout>
 
 <style>
   .not-found-shell {
-    padding-top: 6rem;
-    max-width: 620px;
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
+    max-width: 62ch;
   }
 
   .not-found-title {
-    margin: 0.75rem 0 0;
-    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin: 0.65rem 0 0;
+    font-size: clamp(1.5rem, 3.2vw, 2.1rem);
     font-weight: 700;
   }
 
   .not-found-desc {
-    margin: 1rem 0 0;
+    margin: 0.85rem 0 0;
     color: var(--ink-secondary);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.7;
   }
 
   .not-found-desc kbd {
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    padding: 0.1rem 0.35rem;
+    font-size: 0.78rem;
+    padding: 0.08rem 0.35rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
+    color: var(--ink-display);
   }
 
   .not-found-actions {
-    margin-top: 1.75rem;
+    margin-top: 1.5rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.6rem;
   }
 </style>

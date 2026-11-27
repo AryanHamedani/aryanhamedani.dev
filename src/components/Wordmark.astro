@@ -1,0 +1,120 @@
+---
+interface Props {
+  variant?: 'hero' | 'header';
+}
+
+const { variant = 'hero' } = Astro.props;
+
+const asciiFull = [
+  '┌─┐ ┬─┐ ┬ ┬ ┌─┐ ┌┐┌    ┬ ┬ ┌─┐ ┌┬┐ ┌─┐ ┌┬┐ ┌─┐ ┌┐┌ ┬',
+  '├─┤ ├┬┘ └┬┘ ├─┤ │││    ├─┤ ├─┤ │││ ├┤   ││ ├─┤ │││ │',
+  '┴ ┴ ┴└─  ┴  ┴ ┴ ┘└┘    ┴ ┴ ┴ ┴ ┴ ┴ └─┘ ─┴┘ ┴ ┴ ┘└┘ ┴',
+].join('\n');
+---
+
+{
+  variant === 'header' ? (
+    <span class="wm wm--header">
+      <span class="wm__bracket">[</span><span class="wm__first">aryan</span><span class="wm__sep">@</span><span class="wm__last">dev</span><span class="wm__bracket">]</span>
+    </span>
+  ) : (
+    <div class="wm wm--hero">
+      <pre class="ascii-logo" aria-hidden="true">{asciiFull}</pre>
+    </div>
+  )
+}
+
+<style>
+  /* Compact header wordmark (no blinking cursor) */
+  .wm--header {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink-display);
+  }
+
+  .wm__bracket {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .wm__first {
+    color: var(--ink-display);
+    transition: color 140ms ease;
+  }
+
+  .wm__sep {
+    color: var(--accent);
+  }
+
+  .wm__last {
+    color: var(--cyan);
+    transition: color 140ms ease;
+  }
+
+  .wm--header:hover .wm__first {
+    color: var(--accent);
+  }
+
+  /* Crisp ASCII art logotype in Hero */
+  .wm--hero {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .ascii-logo {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(0.56rem, 2.15vw, 1.04rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: 0;
+    white-space: pre;
+    user-select: none;
+    background: linear-gradient(
+      105deg,
+      var(--ink-display) 0%,
+      var(--ink-display) 40%,
+      var(--accent) 50%,
+      var(--cyan) 58%,
+      var(--ink-display) 68%,
+      var(--ink-display) 100%
+    );
+    background-size: 240% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transition: background-position 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: ascii-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .wm--hero:hover .ascii-logo {
+    background-position: 0% 0;
+  }
+
+  @keyframes ascii-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ascii-logo {
+      animation: none;
+      background: none;
+      color: var(--ink-display);
+      -webkit-background-clip: initial;
+      background-clip: initial;
+    }
+  }
+</style>

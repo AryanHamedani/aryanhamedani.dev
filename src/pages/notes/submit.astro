@@ -9,10 +9,10 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
 >
   <div class="container-editorial page-shell">
     <div class="container-reading">
-      <a href="/notes" class="back-link font-mono-meta">← Back to Peer Notes</a>
+      <a href="/notes" class="back-link font-mono-meta">← cd ~/notes</a>
 
       <header class="page-header">
-        <span class="eyebrow">Working With Aryan</span>
+        <span class="eyebrow">~/notes/submit</span>
         <h1 class="page-title">Write a Peer Note</h1>
         <p class="page-lead">
           Worked with me on a team, project, or mentorship cohort? Share a short, honest note. All
@@ -21,7 +21,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
       </header>
 
       <div id="invite-banner" class="invite-banner" hidden>
-        <span class="tag tag-ok">Invite Token Detected</span>
+        <span class="tag tag-ok">invite token detected</span>
         <span>Your submission will be marked as a verified peer invite.</span>
       </div>
 
@@ -113,50 +113,48 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
 </BaseLayout>
 
 <style>
-  .page-shell {
-    padding-top: 2.75rem;
-  }
-
   .back-link {
     display: inline-flex;
     font-size: 0.8125rem;
     color: var(--ink-muted);
     text-decoration: none;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .back-link:hover {
-    color: var(--ink-display);
+    color: var(--accent);
   }
 
   .page-header {
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .page-title {
-    margin: 0.65rem 0 0;
-    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 700;
   }
 
   .page-lead {
-    margin: 0.9rem 0 0;
-    font-size: 1rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
     color: var(--ink-secondary);
     line-height: 1.7;
   }
 
   .invite-banner {
-    margin-bottom: 1.25rem;
-    padding: 0.875rem 1rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
     background-color: var(--ok-tint);
-    border: 1px solid rgba(127, 184, 135, 0.35);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--ok-border);
+    border-radius: var(--radius-sm);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-    font-size: 0.875rem;
+    gap: 0.65rem;
+    font-size: 0.8125rem;
     color: var(--ink-primary);
   }
 
@@ -165,26 +163,22 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
   }
 
   .form-card {
-    padding: 1.75rem;
+    padding: 1.35rem;
     display: flex;
     flex-direction: column;
-    gap: 1.125rem;
+    gap: 1rem;
   }
 
   .form-row-2 {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.875rem;
   }
 
   @media (min-width: 640px) {
     .form-row-2 {
       grid-template-columns: 1fr 1fr;
     }
-  }
-
-  .form-row-lang {
-    max-width: 14rem;
   }
 
   .form-actions {
@@ -196,7 +190,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
   }
 
   .form-status {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--ink-secondary);
   }
 
@@ -205,7 +199,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
   }
 
   .form-status[data-state="error"] {
-    color: var(--accent);
+    color: var(--danger);
   }
 </style>
 

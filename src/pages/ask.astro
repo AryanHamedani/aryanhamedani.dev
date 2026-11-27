@@ -9,7 +9,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 >
   <div class="container-editorial page-shell">
     <header class="page-header">
-      <span class="eyebrow">Open Channel</span>
+      <span class="eyebrow">~/ask</span>
       <h1 class="page-title">Ask, Suggest, or Give Feedback</h1>
       <p class="page-lead">
         Ask an engineering or leadership question, suggest an essay topic, or send candid anonymous
@@ -75,13 +75,13 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 
       <section aria-labelledby="qa-heading">
         <div class="qa-head">
-          <h2 id="qa-heading" class="section-subtitle">Published Q&amp;A &amp; Suggestions</h2>
+          <h2 id="qa-heading" class="section-subtitle">Published Q&amp;A</h2>
           <span class="font-mono-meta qa-count" id="qa-count">Loading…</span>
         </div>
 
         <div id="qa-list" class="qa-list" aria-live="polite">
-          <div class="skeleton" style="height: 8rem;"></div>
-          <div class="skeleton" style="height: 8rem;"></div>
+          <div class="skeleton" style="height: 7rem;"></div>
+          <div class="skeleton" style="height: 7rem;"></div>
         </div>
       </section>
     </div>
@@ -89,24 +89,22 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 </BaseLayout>
 
 <style>
-  .page-shell {
-    padding-top: 3.5rem;
-  }
-
   .page-header {
-    max-width: 700px;
-    margin-bottom: 2.75rem;
+    max-width: 72ch;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .page-title {
-    margin: 0.65rem 0 0;
-    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 700;
   }
 
   .page-lead {
-    margin: 1rem 0 0;
-    font-size: 1.0625rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
     color: var(--ink-secondary);
     line-height: 1.7;
   }
@@ -114,49 +112,43 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
   .ask-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.25rem;
+    gap: 2rem;
     align-items: start;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 860px) {
     .ask-grid {
       grid-template-columns: 1fr 1.1fr;
-      gap: 2.5rem;
+      gap: 2.25rem;
     }
   }
 
   .section-subtitle {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 0.98rem;
     font-weight: 600;
   }
 
   .form-card {
-    padding: 1.5rem;
+    padding: 1.35rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-  }
-
-  .form-row-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.875rem;
+    gap: 0.95rem;
   }
 
   .checkbox-row {
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--ink-secondary);
     cursor: pointer;
   }
 
   .checkbox-row input {
     accent-color: var(--accent);
-    width: 1rem;
-    height: 1rem;
+    width: 0.95rem;
+    height: 0.95rem;
   }
 
   .form-actions {
@@ -167,7 +159,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
   }
 
   .form-status {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--ink-secondary);
   }
 
@@ -176,7 +168,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
   }
 
   .form-status[data-state="error"] {
-    color: var(--accent);
+    color: var(--danger);
   }
 
   .qa-head {
@@ -184,7 +176,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
   }
 
   .qa-count {
@@ -195,17 +187,17 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
   .qa-list {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
   :global(.qa-card) {
-    padding: 1.375rem;
+    padding: 1.2rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 0.75rem;
   }
 
   :global(.qa-meta) {
@@ -221,14 +213,14 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 
   :global(.qa-question) {
     margin: 0;
-    font-size: 0.96875rem;
+    font-size: 0.875rem;
     color: var(--ink-display);
     white-space: pre-wrap;
     line-height: 1.7;
   }
 
   :global(.qa-answer) {
-    padding: 0.875rem 1rem;
+    padding: 0.75rem 0.9rem;
     background-color: var(--bg-sunken);
     border-inline-start: 2px solid var(--accent);
     border-radius: var(--radius-sm);
@@ -236,27 +228,27 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 
   :global(.qa-answer-label) {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--accent);
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.3rem;
   }
 
   :global(.qa-answer-body) {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: 0.84375rem;
     color: var(--ink-primary);
     white-space: pre-wrap;
     line-height: 1.7;
   }
 
   :global(.qa-empty) {
-    padding: 1.5rem;
+    padding: 1.25rem;
     background-color: var(--bg-sunken);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    font-size: 0.9375rem;
+    font-size: 0.84375rem;
     color: var(--ink-muted);
   }
 </style>
@@ -344,7 +336,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
         listEl.appendChild(card);
       });
     } catch {
-      countEl.textContent = 'Offline';
+      countEl.textContent = 'offline';
       listEl.innerHTML = '';
       const empty = document.createElement('div');
       empty.className = 'qa-empty';

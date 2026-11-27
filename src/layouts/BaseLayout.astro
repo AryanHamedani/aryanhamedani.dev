@@ -15,7 +15,7 @@ interface Props {
 
 const {
   title,
-  description = 'Aryan Hamedani — Backend Systems Engineer & Technical Manager in Tehran. Production Django monoliths, PostgreSQL cutovers, Go/Kafka messaging pipelines, and Kubernetes infrastructure.',
+  description = 'Aryan Hamedani — Backend & Distributed Systems Engineer. Production Django monoliths, PostgreSQL cutovers, Go/Kafka messaging pipelines, and Kubernetes operations.',
   canonicalPath,
   ogType = 'website',
   noIndex = false,
@@ -27,26 +27,16 @@ const path = canonicalPath ?? Astro.url.pathname;
 const canonicalUrl = `${siteOrigin}${path.startsWith('/') ? path : `/${path}`}`;
 const fullTitle =
   title === 'Aryan Hamedani'
-    ? 'Aryan Hamedani: Backend & Distributed Systems Engineering'
+    ? 'Aryan Hamedani — Backend & Systems Engineering'
     : `${title} — Aryan Hamedani`;
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  data-type="software"
-  data-radius="sharp"
-  data-ground="sand"
-  data-buttons="arrow"
-  data-motion
-  data-theme="light"
->
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="page-type" content="software" />
-    <meta name="site-kind" content="software" />
-    <meta name="theme-color" content="#eef0f3" />
+    <meta name="theme-color" content="#0b0e12" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -75,84 +65,31 @@ const fullTitle =
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="/assets/kit/system.css" />
-    <link rel="stylesheet" href="/assets/kit/ui/cards.css" />
-    <link rel="stylesheet" href="/assets/kit/motion/motion.css" />
-    <link rel="stylesheet" href="/assets/kit/backgrounds/backgrounds.css" />
-    <link rel="stylesheet" href="/assets/kit/diagrams/diagram.css" />
-    <link rel="stylesheet" href="/assets/kit/layout/layout.css" />
-    <link rel="stylesheet" href="/assets/kit/icons/icon.css" />
-
-    {isHome && (
-      <>
-        <link rel="modulepreload" href="/assets/kit/moments/moments.js" />
-        <link rel="modulepreload" href="/assets/kit/moments/lib.js" />
-        <link rel="modulepreload" href="/assets/kit/moments/liquid-type/moment.js" />
-      </>
-    )}
-
-    <style is:inline>
-      :root {
-        --p-bg: #eef0f3;
-        --p-surface: #e2e5ea;
-        --p-ink: #0b0c0e;
-        --p-muted: #5d6470;
-        --p-accent: #1f2de6;
-        --p-accent-ink: #ffffff;
-        --p-action: #1f2de6;
-        --p-action-ink: #ffffff;
-        --p-inv-bg: #0b0c0e;
-        --p-inv-surface: #17181a;
-        --p-inv-ink: #eef0f3;
-        --p-inv-muted: #8e8f92;
-        --p-inv-accent: #eef0f3;
-        --p-inv-accent-ink: #0b0c0e;
-        --p-inv-action: #eef0f3;
-        --p-inv-action-ink: #0b0c0e;
-        --font-display: "Host Grotesk", system-ui, sans-serif;
-        --font-text: "Host Grotesk", system-ui, sans-serif;
-        --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-        --display-weight: 500;
-        --display-tracking: -0.035em;
-        --display-tracking-xl: -0.04em;
-      }
-    </style>
-
     <script is:inline>
       (function () {
-        document.documentElement.classList.add('m-enter', 'mo-js');
-        setTimeout(function () {
-          document.documentElement.classList.add('m-enter-done');
-        }, 700);
-        setTimeout(function () {
-          document.documentElement.classList.add('mo-safe');
-        }, 2500);
         try {
           var stored = localStorage.getItem('theme');
-          var theme = stored === 'dark' || stored === 'light' ? stored : 'light';
+          var theme = stored === 'light' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0c0e' : '#eef0f3');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f7fa' : '#0b0e12');
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>
   </head>
   <body>
-    <!-- deal: software | palette cool-grey-cobalt | type host | radius sharp | hero collage | moment liquid-type | nav nav-mega | footer footer-columns | close close-word | rhythm space | buttons arrow | mark wordmark | ground sand -->
+    <a class="skip-link" href="#top">Skip to content</a>
     <Header currentPath={Astro.url.pathname} />
     <main id="top" tabindex="-1">
       <slot />
     </main>
     <Footer isHome={isHome} />
     <CommandPalette />
-
-    <script type="module" src="/assets/kit/system.js"></script>
-    <script type="module" src="/assets/kit/layout/layout.js"></script>
   </body>
 </html>

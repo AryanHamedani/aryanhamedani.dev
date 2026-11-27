@@ -1,4 +1,7 @@
 ---
+import Wordmark from './Wordmark.astro';
+import Icon from './Icon.astro';
+
 interface Props {
   currentPath: string;
 }
@@ -6,11 +9,14 @@ interface Props {
 const { currentPath } = Astro.props;
 
 const navLinks = [
-  { href: '/work', label: 'Work' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/books', label: 'Books' },
-  { href: '/about', label: 'About' },
+  { href: '/work', label: '~/work' },
+  { href: '/writing', label: '~/writing' },
+  { href: '/projects', label: '~/projects' },
+  { href: '/setup', label: '~/setup' },
+  { href: '/books', label: '~/books' },
+  { href: '/notes', label: '~/notes' },
+  { href: '/ask', label: '~/ask' },
+  { href: '/about', label: '~/about' },
 ];
 
 function isActive(href: string): boolean {
@@ -19,172 +25,226 @@ function isActive(href: string): boolean {
 }
 ---
 
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Skip to content</a>
-
-    <a class="nav__logo" href="/" aria-label="Aryan Hamedani — Home">
-      Aryan Hamedani
+<header class="term-header">
+  <div class="container-editorial term-header__bar">
+    <a class="term-brand" href="/" aria-label="Aryan Hamedani — Home">
+      <Wordmark variant="header" />
     </a>
 
-    <nav class="nav__links" aria-label="Primary navigation">
-      <div class="nav__item">
-        <a
-          class="nav__link"
-          href="/work"
-          aria-current={isActive('/work') ? 'page' : undefined}
-        >
-          Work
-          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-4">
-              <p class="t-label">Production systems</p>
-              <a href="/work/dobare-mongodb-to-postgresql">
-                MongoDB to PostgreSQL cutover
-                <span>80 Django apps, 25 Celery queues, 99.9%+ availability</span>
-              </a>
-              <a href="/work/go-kafka-messaging-hardening">
-                Go and Kafka messaging hardening
-                <span>Per-provider queue isolation, 85–95% lower query load</span>
-              </a>
-            </div>
-            <div class="menu-col span-4">
-              <p class="t-label">Payments and FinOps</p>
-              <a href="/work/nine-gateway-payment-subsystem">
-                Nine-gateway payment router
-                <span>Single domain contract with PostgreSQL unique locks</span>
-              </a>
-              <a href="/work/kubernetes-cost-allocation">
-                Kubernetes cost allocation
-                <span>Prometheus pod metrics reconciled against cloud invoices</span>
-              </a>
-            </div>
-            <div class="menu-col span-4">
-              <p class="t-label">More</p>
-              <a href="/projects">
-                Open-source lab
-                <span>Python, Go, Linux desktop, and networking utilities</span>
-              </a>
-              <a href="/ask">
-                Ask or AMA
-                <span>Public technical Q&amp;A and writing topic requests</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <nav class="term-nav" aria-label="Primary navigation">
       {
-        navLinks.slice(1).map((link) => (
-          <div class="nav__item">
-            <a
-              class="nav__link"
-              href={link.href}
-              aria-current={isActive(link.href) ? 'page' : undefined}
-            >
-              {link.label}
-            </a>
-          </div>
+        navLinks.map((link) => (
+          <a
+            class:list={['term-nav__link', { 'is-active': isActive(link.href) }]}
+            href={link.href}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
         ))
       }
     </nav>
 
-    <div class="nav__actions">
+    <div class="term-actions">
       <button
         type="button"
-        class="nav-util-btn"
+        class="term-util-btn term-kbd-btn"
         data-open-command-palette
         aria-label="Open command palette"
-        title="Search and commands (⌘K)"
+        title="Command palette (Ctrl+K or /)"
       >
-        <span class="font-mono-meta">⌘K</span>
+        <Icon name="search" size={13} />
+        <span data-kbd-mod>Ctrl+K</span>
       </button>
 
       <button
         type="button"
-        class="nav-util-btn"
+        class="term-util-btn"
         data-theme-toggle
         aria-label="Toggle color theme"
-        title="Toggle light or dark theme"
+        title="Switch dark / light theme"
       >
-        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-        </svg>
-        <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-        </svg>
+        <Icon name="sun" size={15} class="theme-icon-sun" />
+        <Icon name="moon" size={15} class="theme-icon-moon" />
       </button>
 
-      <a class="btn btn--primary" href="/work">
-        Read case studies
-        <svg class="m-arrow" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3.5 8h9M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </a>
+      <button
+        type="button"
+        class="term-util-btn term-menu-toggle"
+        data-mobile-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <span data-menu-label>[menu]</span>
+      </button>
     </div>
+  </div>
 
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Open navigation menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-      </svg>
-    </button>
+  <div id="mobile-nav-drawer" class="term-drawer" hidden>
+    <nav class="container-editorial term-drawer__nav" aria-label="Mobile navigation">
+      <a class:list={['term-drawer__link', { 'is-active': isActive('/') }]} href="/">~/</a>
+      {
+        navLinks.map((link) => (
+          <a
+            class:list={['term-drawer__link', { 'is-active': isActive(link.href) }]}
+            href={link.href}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a class:list={['term-drawer__link', { 'is-active': isActive('/now') }]} href="/now">~/now</a>
+      <a class:list={['term-drawer__link', { 'is-active': isActive('/contact') }]} href="/contact">~/contact</a>
+    </nav>
   </div>
 </header>
 
 <style>
-  .nav-util-btn {
+  .term-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: var(--header-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .term-header__bar {
+    height: var(--nav-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .term-brand {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .term-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    overflow-x: auto;
+  }
+
+  .term-nav__link {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease;
+  }
+
+  .term-nav__link:hover {
+    color: var(--ink-display);
+    background-color: var(--bg-surface);
+  }
+
+  .term-nav__link.is-active {
+    color: var(--accent);
+    background-color: var(--accent-tint);
+  }
+
+  .term-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .term-util-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 44px;
-    min-width: 44px;
-    padding-inline: 10px;
-    background: transparent;
-    color: var(--muted);
+    gap: 0.35rem;
+    height: 32px;
+    min-width: 34px;
+    padding-inline: 0.5rem;
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--r-btn, 4px);
-    font-size: 13px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     cursor: pointer;
-    transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    white-space: nowrap;
+    transition:
+      color 140ms ease,
+      border-color 140ms ease,
+      background-color 140ms ease;
   }
 
-  .nav-util-btn:hover {
-    color: var(--ink);
+  .term-util-btn:hover {
+    color: var(--accent);
     border-color: var(--border-strong);
-    background-color: var(--surface);
+    background-color: var(--bg-elevated);
   }
 
-  :global([data-theme="dark"]) .theme-icon-moon {
+  .term-menu-toggle {
     display: none;
   }
 
-  :global([data-theme="light"]) .theme-icon-sun {
+  :global([data-theme="dark"]) :global(.theme-icon-moon) {
     display: none;
   }
 
-  @media (max-width: 1023px) {
-    .nav-util-btn {
+  :global([data-theme="light"]) :global(.theme-icon-sun) {
+    display: none;
+  }
+
+  .term-drawer {
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    padding-block: 0.75rem;
+  }
+
+  .term-drawer[hidden] {
+    display: none;
+  }
+
+  .term-drawer__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .term-drawer__link {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.84375rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .term-drawer__link:hover {
+    color: var(--ink-display);
+    background-color: var(--bg-elevated);
+  }
+
+  .term-drawer__link.is-active {
+    color: var(--accent);
+    background-color: var(--accent-tint);
+  }
+
+  @media (max-width: 940px) {
+    .term-nav {
       display: none;
     }
-  }
 
-  @media (max-width: 639px) {
-    .nav__bar {
-      justify-content: space-between;
-    }
-
-    .nav__actions {
-      display: none !important;
-    }
-
-    .nav__logo {
-      font-size: 18px;
-      min-width: 0;
+    .term-menu-toggle {
+      display: inline-flex;
     }
   }
 </style>
@@ -193,7 +253,7 @@ function isActive(href: string): boolean {
   function setTheme(next: 'dark' | 'light') {
     document.documentElement.setAttribute('data-theme', next);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#0b0c0e' : '#eef0f3');
+    if (meta) meta.setAttribute('content', next === 'light' ? '#f5f7fa' : '#0b0e12');
     try {
       localStorage.setItem('theme', next);
     } catch {
@@ -203,7 +263,7 @@ function isActive(href: string): boolean {
   }
 
   function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
     setTheme(current === 'dark' ? 'light' : 'dark');
   }
 
@@ -212,4 +272,36 @@ function isActive(href: string): boolean {
   });
 
   window.addEventListener('toggle-site-theme', toggleTheme);
+
+  // OS-aware shortcut hint: default is Linux/Windows "Ctrl+K"; switch to "⌘K" only on macOS
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ||
+    navigator.platform ||
+    '';
+  if (/mac/i.test(platform)) {
+    document.querySelectorAll<HTMLElement>('[data-kbd-mod]').forEach((el) => {
+      el.textContent = '⌘K';
+    });
+    document.querySelectorAll<HTMLElement>('[data-open-command-palette]').forEach((btn) => {
+      btn.setAttribute('title', 'Command palette (⌘K or /)');
+    });
+  }
+
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+  const menuLabel = document.querySelector<HTMLElement>('[data-menu-label]');
+  const drawer = document.getElementById('mobile-nav-drawer');
+
+  menuBtn?.addEventListener('click', () => {
+    if (!drawer) return;
+    const isHidden = drawer.hasAttribute('hidden');
+    if (isHidden) {
+      drawer.removeAttribute('hidden');
+      menuBtn.setAttribute('aria-expanded', 'true');
+      if (menuLabel) menuLabel.textContent = '[close]';
+    } else {
+      drawer.setAttribute('hidden', '');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      if (menuLabel) menuLabel.textContent = '[menu]';
+    }
+  });
 </script>

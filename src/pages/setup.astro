@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+
+const setupSections = [
+  {
+    id: 'os-desktop',
+    num: '01',
+    title: 'OS & DESKTOP',
+    lead: 'Keyboard-driven Wayland environment on Arch Linux, customized with small native utilities I maintain myself.',
+    items: [
+      {
+        name: 'Omarchy (Arch Linux + Hyprland)',
+        meta: 'Primary workstation',
+        detail: 'Minimal tiling Wayland desktop with strict ~/.config-only customization, zero bloat, and fast workspace switching.',
+      },
+      {
+        name: 'omarchy-setup',
+        meta: 'Dotfiles & provisioning',
+        detail: 'Reproducible workstation setup scripts, window rules, keybindings, and shell wiring.',
+      },
+      {
+        name: 'omarchy-system-monitor',
+        meta: 'C++ / Qt Quick',
+        detail: 'Honest, low-overhead native desktop monitor for CPU, memory, thermal, and process telemetry.',
+        href: 'https://github.com/AryanHamedani/omarchy-system-monitor',
+      },
+      {
+        name: 'windscribe-panel & jalali-calendar',
+        meta: 'Desktop widgets',
+        detail: 'Custom Hyprland/bar utilities for split-tunnel VPN state and offline Jalali/Gregorian date navigation.',
+        href: 'https://github.com/AryanHamedani/windscribe-panel',
+      },
+      {
+        name: '911-themes',
+        meta: 'Color system',
+        detail: 'High-contrast dark theme suite tuned for long engineering sessions across terminal, editor, desktop, and Obsidian.',
+        href: 'https://github.com/AryanHamedani/911-themes',
+      },
+    ],
+  },
+  {
+    id: 'terminal-shell',
+    num: '02',
+    title: 'TERMINAL & SHELL',
+    lead: 'Fast startup, predictable PATH/runtime management, and clean multiplexing for parallel agent and shell sessions.',
+    items: [
+      {
+        name: 'foot + herdr',
+        meta: 'Terminal & multiplexer',
+        detail: 'Lightweight Wayland terminal paired with Herdr for organizing parallel coding-agent panes and project workspaces.',
+      },
+      {
+        name: 'zsh + Oh My Zsh + Starship',
+        meta: 'Shell & prompt',
+        detail: 'Split ~/.zshenv (non-interactive vault tokens and env) and ~/.zshrc (interactive ergonomics, kubectl VPN wrappers, aliases).',
+      },
+      {
+        name: 'mise',
+        meta: 'Runtime & CLI manager',
+        detail: 'Declarative per-project and global runtime pinning (~/.config/mise/config.toml) for Python, Go, Node, and dev CLIs.',
+      },
+    ],
+  },
+  {
+    id: 'editor-knowledge',
+    num: '03',
+    title: 'EDITOR & KNOWLEDGE',
+    lead: 'Everything in plain text and Markdown so code, postmortems, and architecture notes stay greppable and durable.',
+    items: [
+      {
+        name: 'Neovim (LazyVim)',
+        meta: 'Primary editor',
+        detail: 'Keyboard-first modal editing with LSP diagnostics, Treesitter, fuzzy navigation, and zero mouse travel.',
+      },
+      {
+        name: 'Obsidian + 911-obsidian',
+        meta: 'Engineering vault',
+        detail: 'Local Markdown knowledge base for architecture decision records, incident timelines, and book notes.',
+      },
+    ],
+  },
+  {
+    id: 'agent-workflow',
+    num: '04',
+    title: 'AGENT-ACCELERATED DEVELOPMENT',
+    lead: 'Treating coding agents as a disciplined engineering force multiplier—structured around isolation, verification, and adversarial review rather than blind generation.',
+    items: [
+      {
+        name: 'Multi-Agent Parallel Orchestration',
+        meta: 'Swarm & subagent workflows',
+        detail: 'Splitting non-trivial tasks into disjoint ownership slices (schema, backend, UI, verifier) so independent specialists run in parallel without stepping on each other.',
+      },
+      {
+        name: 'Isolated Git Worktrees',
+        meta: 'Zero-clash branching',
+        detail: 'One worktree per branch/MR task so multiple streams can build, test, and diff concurrently while sharing a single local Docker Compose stack.',
+      },
+      {
+        name: 'Claude Code + claude-yank + claude-plugins',
+        meta: 'Custom agent tooling',
+        detail: 'Custom skills, hooks, clipboard/output utilities (claude-yank), and reusable domain playbooks kept under version control.',
+        href: 'https://github.com/AryanHamedani/claude-yank',
+      },
+      {
+        name: 'MCP Tooling & Live Introspection',
+        meta: 'Real runtime context',
+        detail: 'Wiring Chrome DevTools, database/observability CLIs, and local APIs directly into the agent loop so decisions are grounded in live state, not guesses.',
+      },
+      {
+        name: 'Verification-First & Adversarial Review Loops',
+        meta: 'Quality gates',
+        detail: 'Typecheck, unit tests, production builds, and fresh-context adversarial review run before any commit lands—keeping velocity high without lowering the reliability bar.',
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Setup & Workflow"
+  description="Aryan Hamedani's Linux workstation, terminal stack, Neovim/Obsidian setup, and agent-accelerated engineering workflow."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <span class="eyebrow">~/setup</span>
+      <h1 class="page-title">Workstation, Tools &amp; Workflow</h1>
+      <p class="page-lead">
+        The operating system, terminal stack, editor, and agent-accelerated engineering workflow I
+        use every day to design, debug, and ship production systems.
+      </p>
+      <div class="setup-jump font-mono-meta">
+        {setupSections.map((sec) => (
+          <a href={`#${sec.id}`}>{sec.num}/{sec.id}</a>
+        ))}
+      </div>
+    </header>
+
+    <div class="setup-sections">
+      {
+        setupSections.map((sec) => (
+          <section id={sec.id} class="setup-section" aria-labelledby={`h-${sec.id}`}>
+            <div class="term-section-head">
+              <h2 id={`h-${sec.id}`} class="term-section-title">
+                <span class="sec-prefix">## {sec.num} /</span>
+                {sec.title}
+              </h2>
+            </div>
+            <p class="setup-lead">{sec.lead}</p>
+
+            <div class="setup-list">
+              {sec.items.map((item) => (
+                <article class="surface-card setup-card">
+                  <div class="setup-card__top">
+                    <h3 class="setup-card__name">
+                      {item.href ? (
+                        <a href={item.href} target="_blank" rel="noopener noreferrer">
+                          {item.name}
+                          <Icon name="external" size={13} />
+                        </a>
+                      ) : (
+                        item.name
+                      )}
+                    </h3>
+                    <span class="tag tag-cyan">{item.meta}</span>
+                  </div>
+                  <p class="setup-card__detail">{item.detail}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-header {
+    max-width: 72ch;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .page-title {
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .setup-jump {
+    margin-top: 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.78rem;
+  }
+
+  .setup-jump a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 140ms ease;
+  }
+
+  .setup-jump a:hover {
+    color: var(--accent);
+  }
+
+  .setup-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+
+  .setup-lead {
+    margin: -0.35rem 0 1.1rem;
+    max-width: 72ch;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .setup-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  @media (min-width: 720px) {
+    .setup-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .setup-card {
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .setup-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .setup-card__name {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-display);
+  }
+
+  .setup-card__name a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .setup-card__name a:hover {
+    color: var(--accent);
+  }
+
+  .setup-card__detail {
+    margin: 0;
+    font-size: 0.84375rem;
+    color: var(--ink-secondary);
+    line-height: 1.62;
+  }
+</style>

@@ -19,8 +19,8 @@ const finished = books.filter((b) => b.data.status === 'read');
 >
   <div class="container-editorial page-shell">
     <header class="page-header">
-      <span class="eyebrow">Reading log</span>
-      <h1 class="page-title">Books</h1>
+      <span class="eyebrow">~/books</span>
+      <h1 class="page-title">Reading Log</h1>
       <p class="page-lead">
         Books on distributed systems, software design, engineering management, and adjacent craft —
         with short notes on what held up in practice.
@@ -34,20 +34,24 @@ const finished = books.filter((b) => b.data.status === 'read');
           <p class="books-empty__body">
             Book notes and verdicts are added here only after reading and distilling what actually
             changed how I design or operate systems. Check back shortly, or suggest a book on the{' '}
-            <a href="/ask">Ask / AMA</a> board.
+            <a href="/ask">~/ask</a> board.
           </p>
         </div>
       ) : (
         <div class="books-sections">
           {readingNow.length > 0 && (
             <section class="books-group" aria-labelledby="reading-now-h">
-              <h2 id="reading-now-h" class="group-title">Currently reading</h2>
+              <div class="term-section-head">
+                <h2 id="reading-now-h" class="term-section-title">
+                  <span class="sec-prefix">## 01 /</span>CURRENTLY READING
+                </h2>
+              </div>
               <div class="books-grid">
                 {readingNow.map((book) => (
                   <a href={`/books/${book.id}`} class="surface-card surface-card-interactive book-card">
                     <div class="book-card__meta font-mono-meta">
                       <span>{book.data.category}</span>
-                      <span class="tag tag-accent">Reading</span>
+                      <span class="tag tag-accent">reading</span>
                     </div>
                     <h3 class="book-card__title">{book.data.title}</h3>
                     <p class="book-card__author">{book.data.author}</p>
@@ -60,7 +64,11 @@ const finished = books.filter((b) => b.data.status === 'read');
 
           {finished.length > 0 && (
             <section class="books-group" aria-labelledby="finished-h">
-              <h2 id="finished-h" class="group-title">Read</h2>
+              <div class="term-section-head">
+                <h2 id="finished-h" class="term-section-title">
+                  <span class="sec-prefix">## 02 /</span>READ
+                </h2>
+              </div>
               <div class="books-list">
                 {finished.map((book) => (
                   <a href={`/books/${book.id}`} class="book-row">
@@ -72,7 +80,7 @@ const finished = books.filter((b) => b.data.status === 'read');
                     <div class="book-row__meta font-mono-meta">
                       <span>{book.data.category}</span>
                       {book.data.yearRead && <span>{book.data.yearRead}</span>}
-                      {book.data.rating && <span class="tag">{book.data.rating}/5</span>}
+                      {book.data.rating && <span class="tag tag-accent">{book.data.rating}/5</span>}
                     </div>
                   </a>
                 ))}
@@ -87,38 +95,40 @@ const finished = books.filter((b) => b.data.status === 'read');
 
 <style>
   .page-header {
-    max-width: 720px;
-    margin-bottom: 3rem;
+    max-width: 72ch;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .page-title {
-    margin: 0.65rem 0 0;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: 500;
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
   }
 
   .page-lead {
-    margin: 1rem 0 0;
-    font-size: 1.0625rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
     color: var(--ink-secondary);
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
   .books-empty {
-    max-width: 680px;
-    padding: 2rem;
+    max-width: 68ch;
+    padding: 1.5rem;
   }
 
   .books-empty__title {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 600;
     color: var(--ink-display);
   }
 
   .books-empty__body {
-    margin: 0.75rem 0 0;
-    font-size: 1rem;
+    margin: 0.6rem 0 0;
+    font-size: 0.875rem;
     line-height: 1.65;
     color: var(--ink-secondary);
   }
@@ -132,22 +142,16 @@ const finished = books.filter((b) => b.data.status === 'read');
   .books-sections {
     display: flex;
     flex-direction: column;
-    gap: 3rem;
-  }
-
-  .group-title {
-    margin: 0 0 1.25rem;
-    font-size: 1.375rem;
-    font-weight: 500;
+    gap: 2.5rem;
   }
 
   .books-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 720px) {
     .books-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -156,8 +160,8 @@ const finished = books.filter((b) => b.data.status === 'read');
   .book-card {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.5rem;
+    gap: 0.45rem;
+    padding: 1.25rem;
     text-decoration: none;
     color: inherit;
   }
@@ -166,26 +170,26 @@ const finished = books.filter((b) => b.data.status === 'read');
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
   }
 
   .book-card__title {
     margin: 0;
-    font-size: 1.1875rem;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 600;
     color: var(--ink-display);
   }
 
   .book-card__author {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: 0.84375rem;
     color: var(--ink-secondary);
   }
 
   .book-card__verdict {
     margin: 0.25rem 0 0;
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
     line-height: 1.55;
     color: var(--ink-muted);
   }
@@ -193,6 +197,7 @@ const finished = books.filter((b) => b.data.status === 'read');
   .books-list {
     display: flex;
     flex-direction: column;
+    border-top: 1px solid var(--border-subtle);
   }
 
   .book-row {
@@ -200,20 +205,18 @@ const finished = books.filter((b) => b.data.status === 'read');
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem 2rem;
-    padding: 1.25rem 0;
+    gap: 0.75rem 1.5rem;
+    padding: 1.05rem 1rem;
     border-bottom: 1px solid var(--border-subtle);
+    border-inline-start: 2px solid transparent;
     text-decoration: none;
     color: inherit;
-    transition: border-color 140ms ease;
-  }
-
-  .book-row:first-child {
-    border-top: 1px solid var(--border-subtle);
+    transition: background-color 140ms ease, border-color 140ms ease;
   }
 
   .book-row:hover {
-    border-bottom-color: var(--accent);
+    background-color: var(--bg-surface);
+    border-inline-start-color: var(--accent);
   }
 
   .book-row:hover .book-row__title {
@@ -223,25 +226,24 @@ const finished = books.filter((b) => b.data.status === 'read');
   .book-row__main {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    max-width: 62ch;
+    gap: 0.2rem;
+    max-width: 60ch;
   }
 
   .book-row__title {
-    font-size: 1.125rem;
-    font-weight: 500;
+    font-size: 0.98rem;
+    font-weight: 600;
     color: var(--ink-display);
-    transition: color 140ms ease;
   }
 
   .book-row__author {
-    font-size: 0.9375rem;
+    font-size: 0.84375rem;
     color: var(--ink-secondary);
   }
 
   .book-row__verdict {
-    margin: 0.25rem 0 0;
-    font-size: 0.9375rem;
+    margin: 0.2rem 0 0;
+    font-size: 0.8125rem;
     color: var(--ink-muted);
     line-height: 1.55;
   }
@@ -249,8 +251,8 @@ const finished = books.filter((b) => b.data.status === 'read');
   .book-row__meta {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    font-size: 0.8125rem;
+    gap: 0.65rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
   }
 </style>
