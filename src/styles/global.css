@@ -9,12 +9,8 @@
   color-scheme: dark;
 
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-  --font-display: var(--font-mono);
-  --font-text: var(--font-mono);
-  --font-sans: var(--font-mono);
 
   /* Neutral terminal charcoal/ink surfaces */
-  --bg-deep: #07090c;
   --bg-canvas: #0b0e12;
   --bg-sunken: #0e1218;
   --bg-surface: #10151c;
@@ -51,7 +47,6 @@
   --ok-border: rgba(78, 201, 112, 0.32);
 
   --warn: #e5a93c;
-  --warn-tint: rgba(229, 169, 60, 0.12);
   --danger: #f07178;
 
   --header-bg: rgba(11, 14, 18, 0.92);
@@ -63,7 +58,6 @@
 
   --radius-sm: 2px;
   --radius-md: 2px;
-  --radius-lg: 2px;
 
   --nav-height: 56px;
 }
@@ -71,7 +65,6 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-deep: #e6e9ee;
   --bg-canvas: #f5f7fa;
   --bg-sunken: #eceff4;
   --bg-surface: #ffffff;
@@ -105,7 +98,6 @@
   --ok-border: rgba(20, 108, 58, 0.28);
 
   --warn: #9a5b00;
-  --warn-tint: rgba(154, 91, 0, 0.1);
   --danger: #b42318;
 
   --header-bg: rgba(245, 247, 250, 0.94);
@@ -470,11 +462,6 @@ select:focus-visible {
   height: 1px;
   opacity: 0;
   pointer-events: none;
-}
-
-.hairline {
-  border: 0;
-  border-top: 1px solid var(--border-subtle);
 }
 
 .skeleton {

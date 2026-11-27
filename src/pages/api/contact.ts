@@ -1,55 +1,26 @@
 import type { APIRoute } from 'astro';
-import { checkRateLimit } from '../../lib/server/rate-limit';
+import { parsePublicSubmission } from '../../lib/server/api';
 import { createInquiry } from '../../lib/server/repository';
-import {
-  errorJson,
-  getClientIp,
-  getEnv,
-  internalErrorJson,
-  json,
-  parseJsonBody,
-} from '../../lib/server/runtime';
+import { internalErrorJson, json } from '../../lib/server/runtime';
 import { formatInquiryTelegramHtml, sendTelegramNotification } from '../../lib/server/telegram';
-import { verifyTurnstile } from '../../lib/server/turnstile';
 import { contactCreateSchema } from '../../lib/server/validation';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    const env = await getEnv(locals);
-    if (!env.DB) {
-      return errorJson(503, 'db_unavailable', 'Database binding is not configured');
-    }
-
-    const clientIp = getClientIp(request);
-    const rate = await checkRateLimit(env.PULSE_CACHE, `contact:${clientIp}`, {
-      limit: 5,
-      windowSeconds: 600,
+    const parsed = await parsePublicSubmission({
+      request,
+      locals,
+      bucket: 'contact',
+      rateLimit: { limit: 5, windowSeconds: 600 },
+      rateLimitMessage: 'Too many requests. Please try again later.',
+      schema: contactCreateSchema,
+      validationMessage: 'Invalid contact submission',
     });
-    if (!rate.allowed) {
-      return errorJson(429, 'rate_limited', 'Too many requests. Please try again later.');
-    }
+    if (!parsed.ok) return parsed.response;
 
-    const parsedBody = await parseJsonBody(request);
-    if (!parsedBody.ok) return parsedBody.response;
-
-    const validated = contactCreateSchema.safeParse(parsedBody.data);
-    if (!validated.success) {
-      return errorJson(
-        400,
-        'validation_error',
-        'Invalid contact submission',
-        validated.error.flatten().fieldErrors,
-      );
-    }
-
-    const { turnstileToken, website: _honeypot, ...input } = validated.data;
-    const turnstile = await verifyTurnstile(turnstileToken, env, clientIp);
-    if (!turnstile.ok) {
-      return errorJson(403, 'turnstile_failed', 'Human verification failed', turnstile.errorCodes);
-    }
-
+    const { env, data: input } = parsed;
     const record = await createInquiry(env.DB, {
       intent: input.intent,
       name: input.name,

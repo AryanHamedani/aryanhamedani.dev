@@ -10,7 +10,6 @@ interface Props {
   canonicalPath?: string;
   ogType?: 'website' | 'article';
   noIndex?: boolean;
-  isHome?: boolean;
 }
 
 const {
@@ -19,7 +18,6 @@ const {
   canonicalPath,
   ogType = 'website',
   noIndex = false,
-  isHome = false,
 } = Astro.props;
 
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://aryanhamedani.dev';
@@ -89,7 +87,7 @@ const fullTitle =
     <main id="top" tabindex="-1">
       <slot />
     </main>
-    <Footer isHome={isHome} />
+    <Footer />
     <CommandPalette />
   </body>
 </html>

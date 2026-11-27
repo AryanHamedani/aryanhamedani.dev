@@ -204,6 +204,8 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
 </style>
 
 <script>
+  import { submitJsonForm } from '../../lib/client/form-submit';
+
   const params = new URLSearchParams(window.location.search);
   const token = (params.get('token') || params.get('invite') || '').trim();
   const tokenInput = document.getElementById('note-invite-token') as HTMLInputElement | null;
@@ -223,44 +225,25 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
     if (!submitBtn || !statusEl) return;
 
     const fd = new FormData(form);
-    const payload = {
-      authorName: String(fd.get('authorName') ?? '').trim(),
-      role: String(fd.get('role') ?? '').trim(),
-      company: String(fd.get('company') ?? '').trim(),
-      relationship: String(fd.get('relationship') ?? '').trim(),
-      lang: 'en' as const,
-      body: String(fd.get('body') ?? '').trim(),
-      inviteToken: String(fd.get('inviteToken') ?? '').trim() || undefined,
-      turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
-      website: String(fd.get('website') ?? ''),
-    };
-
-    submitBtn.disabled = true;
-    statusEl.dataset.state = '';
-    statusEl.textContent = 'Submitting…';
-
-    try {
-      const res = await fetch('/api/notes', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: { message?: string };
-      };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error?.message || 'Submission failed. Please check all required fields.');
-      }
-
-      statusEl.dataset.state = 'ok';
-      statusEl.textContent = 'Thank you. Your peer note has been received for moderation.';
-      form.reset();
-    } catch (err) {
-      statusEl.dataset.state = 'error';
-      statusEl.textContent = err instanceof Error ? err.message : 'Something went wrong.';
-    } finally {
-      submitBtn.disabled = false;
-    }
+    await submitJsonForm({
+      endpoint: '/api/notes',
+      payload: {
+        authorName: String(fd.get('authorName') ?? '').trim(),
+        role: String(fd.get('role') ?? '').trim(),
+        company: String(fd.get('company') ?? '').trim(),
+        relationship: String(fd.get('relationship') ?? '').trim(),
+        lang: 'en' as const,
+        body: String(fd.get('body') ?? '').trim(),
+        inviteToken: String(fd.get('inviteToken') ?? '').trim() || undefined,
+        turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+        website: String(fd.get('website') ?? ''),
+      },
+      form,
+      submitBtn,
+      statusEl,
+      pendingMessage: 'Submitting…',
+      successMessage: 'Thank you. Your peer note has been received for moderation.',
+      fallbackErrorMessage: 'Submission failed. Please check all required fields.',
+    });
   });
 </script>

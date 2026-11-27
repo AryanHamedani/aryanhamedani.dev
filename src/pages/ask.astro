@@ -254,6 +254,8 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 </style>
 
 <script>
+  import { submitJsonForm } from '../lib/client/form-submit';
+
   interface PublicSuggestion {
     id: string;
     kind: 'topic' | 'ama' | 'feedback';
@@ -354,42 +356,24 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
     if (!submitBtn || !statusEl) return;
 
     const fd = new FormData(form);
-    const payload = {
-      kind: String(fd.get('kind') ?? 'ama') as 'topic' | 'ama' | 'feedback',
-      authorName: String(fd.get('authorName') ?? '').trim() || undefined,
-      lang: 'en' as const,
-      body: String(fd.get('body') ?? '').trim(),
-      isPublic: fd.get('isPublic') === 'on',
-      turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
-      website: String(fd.get('website') ?? ''),
-    };
-
-    submitBtn.disabled = true;
-    statusEl.dataset.state = '';
-    statusEl.textContent = 'Sending…';
-
-    try {
-      const res = await fetch('/api/suggestions', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: { message?: string };
-      };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error?.message || 'Submission failed. Please check your message.');
-      }
-      statusEl.dataset.state = 'ok';
-      statusEl.textContent = 'Received. Thank you for writing in.';
-      form.reset();
-    } catch (err) {
-      statusEl.dataset.state = 'error';
-      statusEl.textContent = err instanceof Error ? err.message : 'Something went wrong.';
-    } finally {
-      submitBtn.disabled = false;
-    }
+    await submitJsonForm({
+      endpoint: '/api/suggestions',
+      payload: {
+        kind: String(fd.get('kind') ?? 'ama') as 'topic' | 'ama' | 'feedback',
+        authorName: String(fd.get('authorName') ?? '').trim() || undefined,
+        lang: 'en' as const,
+        body: String(fd.get('body') ?? '').trim(),
+        isPublic: fd.get('isPublic') === 'on',
+        turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+        website: String(fd.get('website') ?? ''),
+      },
+      form,
+      submitBtn,
+      statusEl,
+      pendingMessage: 'Sending…',
+      successMessage: 'Received. Thank you for writing in.',
+      fallbackErrorMessage: 'Submission failed. Please check your message.',
+    });
   });
 
   loadSuggestions();

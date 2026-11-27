@@ -371,6 +371,8 @@ import { profile } from '../data/profile';
 </style>
 
 <script>
+  import { submitJsonForm } from '../lib/client/form-submit';
+
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const submitBtn = document.getElementById('contact-submit-btn') as HTMLButtonElement | null;
   const statusEl = document.getElementById('contact-status');
@@ -380,42 +382,23 @@ import { profile } from '../data/profile';
     if (!submitBtn || !statusEl) return;
 
     const fd = new FormData(form);
-    const payload = {
-      intent: String(fd.get('intent') ?? 'hi') as 'hiring' | 'consulting' | 'hi',
-      name: String(fd.get('name') ?? '').trim(),
-      email: String(fd.get('email') ?? '').trim(),
-      company: String(fd.get('company') ?? '').trim() || undefined,
-      message: String(fd.get('message') ?? '').trim(),
-      turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
-      website: String(fd.get('website') ?? ''),
-    };
-
-    submitBtn.disabled = true;
-    statusEl.dataset.state = '';
-    statusEl.textContent = 'Sending…';
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: { message?: string };
-      };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error?.message || 'Could not send message. Please check your inputs.');
-      }
-
-      statusEl.dataset.state = 'ok';
-      statusEl.textContent = 'Message sent. I will reply by email.';
-      form.reset();
-    } catch (err) {
-      statusEl.dataset.state = 'error';
-      statusEl.textContent = err instanceof Error ? err.message : 'Something went wrong.';
-    } finally {
-      submitBtn.disabled = false;
-    }
+    await submitJsonForm({
+      endpoint: '/api/contact',
+      payload: {
+        intent: String(fd.get('intent') ?? 'hi') as 'hiring' | 'consulting' | 'hi',
+        name: String(fd.get('name') ?? '').trim(),
+        email: String(fd.get('email') ?? '').trim(),
+        company: String(fd.get('company') ?? '').trim() || undefined,
+        message: String(fd.get('message') ?? '').trim(),
+        turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+        website: String(fd.get('website') ?? ''),
+      },
+      form,
+      submitBtn,
+      statusEl,
+      pendingMessage: 'Sending…',
+      successMessage: 'Message sent. I will reply by email.',
+      fallbackErrorMessage: 'Could not send message. Please check your inputs.',
+    });
   });
 </script>

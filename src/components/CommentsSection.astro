@@ -217,6 +217,8 @@ const { slug } = Astro.props;
 </style>
 
 <script>
+  import { submitJsonForm } from '../lib/client/form-submit';
+
   interface PublicComment {
     id: string;
     postSlug: string;
@@ -311,39 +313,25 @@ const { slug } = Astro.props;
       if (!statusEl || !submitBtn) return;
 
       const fd = new FormData(form);
-      const payload = {
-        postSlug: slug,
-        authorName: String(fd.get('authorName') ?? '').trim(),
-        authorUrl: String(fd.get('authorUrl') ?? '').trim() || undefined,
-        lang: 'en' as const,
-        body: String(fd.get('body') ?? '').trim(),
-        turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
-        website: String(fd.get('website') ?? ''),
-      };
-
-      submitBtn.disabled = true;
-      statusEl.dataset.state = '';
-      statusEl.textContent = 'Submitting…';
-
-      try {
-        const res = await fetch('/api/comments', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: { message?: string } };
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error?.message || 'Could not submit comment. Please check your inputs.');
-        }
-        statusEl.dataset.state = 'ok';
-        statusEl.textContent = 'Received. Your comment is queued for moderation.';
-        form.reset();
-      } catch (err) {
-        statusEl.dataset.state = 'error';
-        statusEl.textContent = err instanceof Error ? err.message : 'Submission failed.';
-      } finally {
-        submitBtn.disabled = false;
-      }
+      await submitJsonForm({
+        endpoint: '/api/comments',
+        payload: {
+          postSlug: slug,
+          authorName: String(fd.get('authorName') ?? '').trim(),
+          authorUrl: String(fd.get('authorUrl') ?? '').trim() || undefined,
+          lang: 'en' as const,
+          body: String(fd.get('body') ?? '').trim(),
+          turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+          website: String(fd.get('website') ?? ''),
+        },
+        form,
+        submitBtn,
+        statusEl,
+        pendingMessage: 'Submitting…',
+        successMessage: 'Received. Your comment is queued for moderation.',
+        fallbackErrorMessage: 'Could not submit comment. Please check your inputs.',
+        genericErrorMessage: 'Submission failed.',
+      });
     });
 
     loadComments();

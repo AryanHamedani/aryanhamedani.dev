@@ -329,6 +329,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     return data.data as T;
   }
 
+  function formatQueueSummary(
+    entity: 'inquiries' | 'peer_notes' | 'comments' | 'suggestions',
+    item: Record<string, any>,
+  ): string {
+    switch (entity) {
+      case 'inquiries':
+        return `[${item.intent}] ${item.name} <${item.email}>${item.company ? ` · ${item.company}` : ''}`;
+      case 'peer_notes':
+        return `${item.author_name} (${item.role} @ ${item.company}) · ${item.relationship}`;
+      case 'comments':
+        return `${item.author_name} on /${item.post_slug}`;
+      case 'suggestions':
+        return `[${item.kind}] ${item.author_name || 'Anonymous'} · public=${item.is_public ? 'yes' : 'no'}`;
+    }
+  }
+
   async function moderate(payload: Record<string, unknown>) {
     await apiFetch('/api/admin/moderate', {
       method: 'POST',
@@ -374,17 +390,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
           const head = document.createElement('div');
           head.className = 'queue-card-head';
-          const who =
-            entity === 'inquiries'
-              ? `[${item.intent}] ${item.name} <${item.email}>${item.company ? ` · ${item.company}` : ''}`
-              : entity === 'peer_notes'
-                ? `${item.author_name} (${item.role} @ ${item.company}) · ${item.relationship}`
-                : entity === 'comments'
-                  ? `${item.author_name} on /${item.post_slug}`
-                  : `[${item.kind}] ${item.author_name || 'Anonymous'} · public=${item.is_public ? 'yes' : 'no'}`;
 
           const left = document.createElement('span');
-          left.textContent = who;
+          left.textContent = formatQueueSummary(entity, item);
           const right = document.createElement('span');
           right.className = 'tag';
           right.textContent = `${item.status} · ${String(item.created_at).slice(0, 10)}`;

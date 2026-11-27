@@ -1,29 +1,16 @@
 import type { APIRoute } from 'astro';
+import { requireAdminDb } from '../../../lib/server/api';
 import { createInviteToken } from '../../../lib/server/repository';
-import {
-  errorJson,
-  getEnv,
-  internalErrorJson,
-  json,
-  parseJsonBody,
-} from '../../../lib/server/runtime';
-import { generateOpaqueToken, sha256Hex, verifyAdminRequest } from '../../../lib/server/security';
+import { errorJson, internalErrorJson, json, parseJsonBody } from '../../../lib/server/runtime';
+import { generateOpaqueToken, sha256Hex } from '../../../lib/server/security';
 import { adminInviteCreateSchema } from '../../../lib/server/validation';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    const env = await getEnv(locals);
-
-    const authorized = await verifyAdminRequest(request, env);
-    if (!authorized) {
-      return errorJson(401, 'unauthorized', 'Admin authentication required');
-    }
-
-    if (!env.DB) {
-      return errorJson(503, 'db_unavailable', 'Database binding is not configured');
-    }
+    const auth = await requireAdminDb(request, locals);
+    if (!auth.ok) return auth.response;
 
     const parsedBody = await parseJsonBody(request);
     if (!parsedBody.ok) return parsedBody.response;
@@ -44,7 +31,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       ? new Date(Date.now() + validated.data.expiresInDays * 24 * 60 * 60 * 1000).toISOString()
       : null;
 
-    const record = await createInviteToken(env.DB, {
+    const record = await createInviteToken(auth.env.DB, {
       tokenHash,
       label: validated.data.label,
       maxUses: validated.data.maxUses,

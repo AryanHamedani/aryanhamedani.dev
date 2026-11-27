@@ -387,88 +387,70 @@ export interface ModerationQueueResult {
   suggestions: SuggestionRecord[];
 }
 
+async function listByStatus<T>(
+  db: D1Database,
+  table: 'inquiries' | 'peer_notes' | 'comments' | 'suggestions',
+  columns: string,
+  status: string | undefined,
+  limit: number,
+): Promise<T[]> {
+  const stmt = status
+    ? db
+        .prepare(`SELECT ${columns} FROM ${table} WHERE status = ? ORDER BY created_at DESC LIMIT ?`)
+        .bind(status, limit)
+    : db
+        .prepare(`SELECT ${columns} FROM ${table} ORDER BY created_at DESC LIMIT ?`)
+        .bind(limit);
+  return (await stmt.all<T>()).results ?? [];
+}
+
 export async function listModerationQueue(
   db: D1Database,
   query: AdminQueueQuery,
 ): Promise<ModerationQueueResult> {
   return withSchemaRetry(db, async () => {
     const limit = query.limit ?? 50;
-    const result: ModerationQueueResult = {
-      inquiries: [],
-      peer_notes: [],
-      comments: [],
-      suggestions: [],
+    const include = (entity: 'inquiries' | 'peer_notes' | 'comments' | 'suggestions') =>
+      !query.entity || query.entity === entity;
+
+    return {
+      inquiries: include('inquiries')
+        ? await listByStatus<InquiryRecord>(
+            db,
+            'inquiries',
+            'id, intent, name, email, company, message, status, created_at',
+            query.status,
+            limit,
+          )
+        : [],
+      peer_notes: include('peer_notes')
+        ? await listByStatus<PeerNoteRecord>(
+            db,
+            'peer_notes',
+            'id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at',
+            query.status,
+            limit,
+          )
+        : [],
+      comments: include('comments')
+        ? await listByStatus<CommentRecord>(
+            db,
+            'comments',
+            'id, post_slug, author_name, author_url, lang, body, status, created_at',
+            query.status,
+            limit,
+          )
+        : [],
+      suggestions: include('suggestions')
+        ? await listByStatus<SuggestionRecord>(
+            db,
+            'suggestions',
+            'id, kind, author_name, lang, body, answer, is_public, status, created_at',
+            query.status,
+            limit,
+          )
+        : [],
     };
-
-    if (!query.entity || query.entity === 'inquiries') {
-      const stmt = query.status
-        ? db
-            .prepare(
-              `SELECT id, intent, name, email, company, message, status, created_at
-               FROM inquiries WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(query.status, limit)
-        : db
-            .prepare(
-              `SELECT id, intent, name, email, company, message, status, created_at
-               FROM inquiries ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(limit);
-      result.inquiries = (await stmt.all<InquiryRecord>()).results ?? [];
-    }
-
-    if (!query.entity || query.entity === 'peer_notes') {
-      const stmt = query.status
-        ? db
-            .prepare(
-              `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at
-               FROM peer_notes WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(query.status, limit)
-        : db
-            .prepare(
-              `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at
-               FROM peer_notes ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(limit);
-      result.peer_notes = (await stmt.all<PeerNoteRecord>()).results ?? [];
-    }
-
-    if (!query.entity || query.entity === 'comments') {
-      const stmt = query.status
-        ? db
-            .prepare(
-              `SELECT id, post_slug, author_name, author_url, lang, body, status, created_at
-               FROM comments WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(query.status, limit)
-        : db
-            .prepare(
-              `SELECT id, post_slug, author_name, author_url, lang, body, status, created_at
-               FROM comments ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(limit);
-      result.comments = (await stmt.all<CommentRecord>()).results ?? [];
-    }
-
-    if (!query.entity || query.entity === 'suggestions') {
-      const stmt = query.status
-        ? db
-            .prepare(
-              `SELECT id, kind, author_name, lang, body, answer, is_public, status, created_at
-               FROM suggestions WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(query.status, limit)
-        : db
-            .prepare(
-              `SELECT id, kind, author_name, lang, body, answer, is_public, status, created_at
-               FROM suggestions ORDER BY created_at DESC LIMIT ?`,
-            )
-            .bind(limit);
-      result.suggestions = (await stmt.all<SuggestionRecord>()).results ?? [];
-    }
-
-    return result;
   });
 }
 
@@ -477,61 +459,30 @@ export async function moderateItem(
   input: AdminModerateInput,
 ): Promise<boolean> {
   return withSchemaRetry(db, async () => {
-    if (input.entity === 'inquiries') {
+    if (input.entity !== 'suggestions') {
       const res = await db
-        .prepare(`UPDATE inquiries SET status = ? WHERE id = ?`)
+        .prepare(`UPDATE ${input.entity} SET status = ? WHERE id = ?`)
         .bind(input.status, input.id)
         .run();
       return (res.meta?.changes ?? 0) > 0;
     }
 
-    if (input.entity === 'peer_notes') {
-      const res = await db
-        .prepare(`UPDATE peer_notes SET status = ? WHERE id = ?`)
-        .bind(input.status, input.id)
-        .run();
-      return (res.meta?.changes ?? 0) > 0;
-    }
+    const sets = ['status = ?'];
+    const values: unknown[] = [input.status];
 
-    if (input.entity === 'comments') {
-      const res = await db
-        .prepare(`UPDATE comments SET status = ? WHERE id = ?`)
-        .bind(input.status, input.id)
-        .run();
-      return (res.meta?.changes ?? 0) > 0;
+    if (input.answer !== undefined) {
+      sets.push('answer = ?');
+      values.push(input.answer);
     }
-
-    // suggestions (supports optional answer + isPublic updates)
-    const hasAnswer = input.answer !== undefined;
-    const hasIsPublic = input.isPublic !== undefined;
-
-    if (hasAnswer && hasIsPublic) {
-      const res = await db
-        .prepare(`UPDATE suggestions SET status = ?, answer = ?, is_public = ? WHERE id = ?`)
-        .bind(input.status, input.answer, input.isPublic ? 1 : 0, input.id)
-        .run();
-      return (res.meta?.changes ?? 0) > 0;
+    if (input.isPublic !== undefined) {
+      sets.push('is_public = ?');
+      values.push(input.isPublic ? 1 : 0);
     }
-
-    if (hasAnswer) {
-      const res = await db
-        .prepare(`UPDATE suggestions SET status = ?, answer = ? WHERE id = ?`)
-        .bind(input.status, input.answer, input.id)
-        .run();
-      return (res.meta?.changes ?? 0) > 0;
-    }
-
-    if (hasIsPublic) {
-      const res = await db
-        .prepare(`UPDATE suggestions SET status = ?, is_public = ? WHERE id = ?`)
-        .bind(input.status, input.isPublic ? 1 : 0, input.id)
-        .run();
-      return (res.meta?.changes ?? 0) > 0;
-    }
+    values.push(input.id);
 
     const res = await db
-      .prepare(`UPDATE suggestions SET status = ? WHERE id = ?`)
-      .bind(input.status, input.id)
+      .prepare(`UPDATE suggestions SET ${sets.join(', ')} WHERE id = ?`)
+      .bind(...values)
       .run();
     return (res.meta?.changes ?? 0) > 0;
   });

@@ -1,29 +1,15 @@
 import type { APIRoute } from 'astro';
+import { requireAdminDb } from '../../../lib/server/api';
 import { moderateItem } from '../../../lib/server/repository';
-import {
-  errorJson,
-  getEnv,
-  internalErrorJson,
-  json,
-  parseJsonBody,
-} from '../../../lib/server/runtime';
-import { verifyAdminRequest } from '../../../lib/server/security';
+import { errorJson, internalErrorJson, json, parseJsonBody } from '../../../lib/server/runtime';
 import { adminModerateSchema } from '../../../lib/server/validation';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    const env = await getEnv(locals);
-
-    const authorized = await verifyAdminRequest(request, env);
-    if (!authorized) {
-      return errorJson(401, 'unauthorized', 'Admin authentication required');
-    }
-
-    if (!env.DB) {
-      return errorJson(503, 'db_unavailable', 'Database binding is not configured');
-    }
+    const auth = await requireAdminDb(request, locals);
+    if (!auth.ok) return auth.response;
 
     const parsedBody = await parseJsonBody(request);
     if (!parsedBody.ok) return parsedBody.response;
@@ -38,7 +24,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       );
     }
 
-    const updated = await moderateItem(env.DB, validated.data);
+    const updated = await moderateItem(auth.env.DB, validated.data);
     if (!updated) {
       return errorJson(404, 'not_found', 'Target moderation item was not found');
     }
