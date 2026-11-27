@@ -1,3 +1,4 @@
+import { withSchemaRetry } from './schema';
 import type {
   CommentRecord,
   InquiryIntent,
@@ -36,22 +37,24 @@ export async function createInquiry(
   const createdAt = nowIso();
   const status: InquiryStatus = 'new';
 
-  await db
-    .prepare(
-      `INSERT INTO inquiries (id, intent, name, email, company, message, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(
-      id,
-      params.intent,
-      params.name,
-      params.email,
-      params.company,
-      params.message,
-      status,
-      createdAt,
-    )
-    .run();
+  await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `INSERT INTO inquiries (id, intent, name, email, company, message, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        id,
+        params.intent,
+        params.name,
+        params.email,
+        params.company,
+        params.message,
+        status,
+        createdAt,
+      )
+      .run(),
+  );
 
   return {
     id,
@@ -69,15 +72,17 @@ export async function listApprovedComments(
   db: D1Database,
   postSlug: string,
 ): Promise<PublicComment[]> {
-  const result = await db
-    .prepare(
-      `SELECT id, post_slug, author_name, author_url, lang, body, created_at
-       FROM comments
-       WHERE post_slug = ? AND status = 'approved'
-       ORDER BY created_at ASC`,
-    )
-    .bind(postSlug)
-    .all<CommentRecord>();
+  const result = await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `SELECT id, post_slug, author_name, author_url, lang, body, created_at
+         FROM comments
+         WHERE post_slug = ? AND status = 'approved'
+         ORDER BY created_at ASC`,
+      )
+      .bind(postSlug)
+      .all<CommentRecord>(),
+  );
 
   return (result.results ?? []).map((row) => ({
     id: row.id,
@@ -107,22 +112,24 @@ export async function createComment(
   const createdAt = nowIso();
   const status: ModerationStatus = 'pending';
 
-  await db
-    .prepare(
-      `INSERT INTO comments (id, post_slug, author_name, author_url, lang, body, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(
-      id,
-      params.postSlug,
-      params.authorName,
-      params.authorUrl,
-      params.lang,
-      params.body,
-      status,
-      createdAt,
-    )
-    .run();
+  await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `INSERT INTO comments (id, post_slug, author_name, author_url, lang, body, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        id,
+        params.postSlug,
+        params.authorName,
+        params.authorUrl,
+        params.lang,
+        params.body,
+        status,
+        createdAt,
+      )
+      .run(),
+  );
 
   return {
     id,
@@ -137,14 +144,16 @@ export async function createComment(
 }
 
 export async function listApprovedPeerNotes(db: D1Database): Promise<PublicPeerNote[]> {
-  const result = await db
-    .prepare(
-      `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, created_at
-       FROM peer_notes
-       WHERE status = 'approved'
-       ORDER BY created_at DESC`,
-    )
-    .all<PeerNoteRecord>();
+  const result = await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, created_at
+         FROM peer_notes
+         WHERE status = 'approved'
+         ORDER BY created_at DESC`,
+      )
+      .all<PeerNoteRecord>(),
+  );
 
   return (result.results ?? []).map((row) => ({
     id: row.id,
@@ -164,17 +173,19 @@ export async function findValidInviteToken(
   tokenHash: string,
   currentIso: string = nowIso(),
 ): Promise<InviteTokenRecord | null> {
-  const row = await db
-    .prepare(
-      `SELECT id, token_hash, label, max_uses, uses_count, expires_at, created_at
-       FROM invite_tokens
-       WHERE token_hash = ?
-         AND uses_count < max_uses
-         AND (expires_at IS NULL OR expires_at > ?)
-       LIMIT 1`,
-    )
-    .bind(tokenHash, currentIso)
-    .first<InviteTokenRecord>();
+  const row = await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `SELECT id, token_hash, label, max_uses, uses_count, expires_at, created_at
+         FROM invite_tokens
+         WHERE token_hash = ?
+           AND uses_count < max_uses
+           AND (expires_at IS NULL OR expires_at > ?)
+         LIMIT 1`,
+      )
+      .bind(tokenHash, currentIso)
+      .first<InviteTokenRecord>(),
+  );
 
   return row ?? null;
 }
@@ -188,16 +199,18 @@ export async function consumeInviteToken(
   inviteTokenId: string,
   currentIso: string = nowIso(),
 ): Promise<boolean> {
-  const result = await db
-    .prepare(
-      `UPDATE invite_tokens
-       SET uses_count = uses_count + 1
-       WHERE id = ?
-         AND uses_count < max_uses
-         AND (expires_at IS NULL OR expires_at > ?)`,
-    )
-    .bind(inviteTokenId, currentIso)
-    .run();
+  const result = await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `UPDATE invite_tokens
+         SET uses_count = uses_count + 1
+         WHERE id = ?
+           AND uses_count < max_uses
+           AND (expires_at IS NULL OR expires_at > ?)`,
+      )
+      .bind(inviteTokenId, currentIso)
+      .run(),
+  );
 
   return (result.meta?.changes ?? 0) === 1;
 }
@@ -217,13 +230,15 @@ export async function createInviteToken(
   const id = params.id ?? crypto.randomUUID();
   const createdAt = nowIso();
 
-  await db
-    .prepare(
-      `INSERT INTO invite_tokens (id, token_hash, label, max_uses, uses_count, expires_at, created_at)
-       VALUES (?, ?, ?, ?, 0, ?, ?)`,
-    )
-    .bind(id, params.tokenHash, params.label, params.maxUses, params.expiresAt, createdAt)
-    .run();
+  await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `INSERT INTO invite_tokens (id, token_hash, label, max_uses, uses_count, expires_at, created_at)
+         VALUES (?, ?, ?, ?, 0, ?, ?)`,
+      )
+      .bind(id, params.tokenHash, params.label, params.maxUses, params.expiresAt, createdAt)
+      .run(),
+  );
 
   return {
     id,
@@ -255,24 +270,26 @@ export async function createPeerNote(
   const createdAt = nowIso();
   const status: ModerationStatus = 'pending';
 
-  await db
-    .prepare(
-      `INSERT INTO peer_notes (id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(
-      id,
-      params.authorName,
-      params.role,
-      params.company,
-      params.relationship,
-      params.lang,
-      params.body,
-      params.inviteTokenId,
-      status,
-      createdAt,
-    )
-    .run();
+  await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `INSERT INTO peer_notes (id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        id,
+        params.authorName,
+        params.role,
+        params.company,
+        params.relationship,
+        params.lang,
+        params.body,
+        params.inviteTokenId,
+        status,
+        createdAt,
+      )
+      .run(),
+  );
 
   return {
     id,
@@ -291,14 +308,16 @@ export async function createPeerNote(
 export async function listApprovedPublicSuggestions(
   db: D1Database,
 ): Promise<PublicSuggestion[]> {
-  const result = await db
-    .prepare(
-      `SELECT id, kind, author_name, lang, body, answer, created_at
-       FROM suggestions
-       WHERE status = 'approved' AND is_public = 1
-       ORDER BY created_at DESC`,
-    )
-    .all<SuggestionRecord>();
+  const result = await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `SELECT id, kind, author_name, lang, body, answer, created_at
+         FROM suggestions
+         WHERE status = 'approved' AND is_public = 1
+         ORDER BY created_at DESC`,
+      )
+      .all<SuggestionRecord>(),
+  );
 
   return (result.results ?? []).map((row) => ({
     id: row.id,
@@ -329,22 +348,24 @@ export async function createSuggestion(
   const status: ModerationStatus = 'pending';
   const isPublicInt = params.isPublic ? 1 : 0;
 
-  await db
-    .prepare(
-      `INSERT INTO suggestions (id, kind, author_name, lang, body, answer, is_public, status, created_at)
-       VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
-    )
-    .bind(
-      id,
-      params.kind,
-      params.authorName,
-      params.lang,
-      params.body,
-      isPublicInt,
-      status,
-      createdAt,
-    )
-    .run();
+  await withSchemaRetry(db, () =>
+    db
+      .prepare(
+        `INSERT INTO suggestions (id, kind, author_name, lang, body, answer, is_public, status, created_at)
+         VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
+      )
+      .bind(
+        id,
+        params.kind,
+        params.authorName,
+        params.lang,
+        params.body,
+        isPublicInt,
+        status,
+        createdAt,
+      )
+      .run(),
+  );
 
   return {
     id,
@@ -370,144 +391,148 @@ export async function listModerationQueue(
   db: D1Database,
   query: AdminQueueQuery,
 ): Promise<ModerationQueueResult> {
-  const limit = query.limit ?? 50;
-  const result: ModerationQueueResult = {
-    inquiries: [],
-    peer_notes: [],
-    comments: [],
-    suggestions: [],
-  };
+  return withSchemaRetry(db, async () => {
+    const limit = query.limit ?? 50;
+    const result: ModerationQueueResult = {
+      inquiries: [],
+      peer_notes: [],
+      comments: [],
+      suggestions: [],
+    };
 
-  if (!query.entity || query.entity === 'inquiries') {
-    const stmt = query.status
-      ? db
-          .prepare(
-            `SELECT id, intent, name, email, company, message, status, created_at
-             FROM inquiries WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(query.status, limit)
-      : db
-          .prepare(
-            `SELECT id, intent, name, email, company, message, status, created_at
-             FROM inquiries ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(limit);
-    result.inquiries = (await stmt.all<InquiryRecord>()).results ?? [];
-  }
+    if (!query.entity || query.entity === 'inquiries') {
+      const stmt = query.status
+        ? db
+            .prepare(
+              `SELECT id, intent, name, email, company, message, status, created_at
+               FROM inquiries WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(query.status, limit)
+        : db
+            .prepare(
+              `SELECT id, intent, name, email, company, message, status, created_at
+               FROM inquiries ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(limit);
+      result.inquiries = (await stmt.all<InquiryRecord>()).results ?? [];
+    }
 
-  if (!query.entity || query.entity === 'peer_notes') {
-    const stmt = query.status
-      ? db
-          .prepare(
-            `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at
-             FROM peer_notes WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(query.status, limit)
-      : db
-          .prepare(
-            `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at
-             FROM peer_notes ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(limit);
-    result.peer_notes = (await stmt.all<PeerNoteRecord>()).results ?? [];
-  }
+    if (!query.entity || query.entity === 'peer_notes') {
+      const stmt = query.status
+        ? db
+            .prepare(
+              `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at
+               FROM peer_notes WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(query.status, limit)
+        : db
+            .prepare(
+              `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, status, created_at
+               FROM peer_notes ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(limit);
+      result.peer_notes = (await stmt.all<PeerNoteRecord>()).results ?? [];
+    }
 
-  if (!query.entity || query.entity === 'comments') {
-    const stmt = query.status
-      ? db
-          .prepare(
-            `SELECT id, post_slug, author_name, author_url, lang, body, status, created_at
-             FROM comments WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(query.status, limit)
-      : db
-          .prepare(
-            `SELECT id, post_slug, author_name, author_url, lang, body, status, created_at
-             FROM comments ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(limit);
-    result.comments = (await stmt.all<CommentRecord>()).results ?? [];
-  }
+    if (!query.entity || query.entity === 'comments') {
+      const stmt = query.status
+        ? db
+            .prepare(
+              `SELECT id, post_slug, author_name, author_url, lang, body, status, created_at
+               FROM comments WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(query.status, limit)
+        : db
+            .prepare(
+              `SELECT id, post_slug, author_name, author_url, lang, body, status, created_at
+               FROM comments ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(limit);
+      result.comments = (await stmt.all<CommentRecord>()).results ?? [];
+    }
 
-  if (!query.entity || query.entity === 'suggestions') {
-    const stmt = query.status
-      ? db
-          .prepare(
-            `SELECT id, kind, author_name, lang, body, answer, is_public, status, created_at
-             FROM suggestions WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(query.status, limit)
-      : db
-          .prepare(
-            `SELECT id, kind, author_name, lang, body, answer, is_public, status, created_at
-             FROM suggestions ORDER BY created_at DESC LIMIT ?`,
-          )
-          .bind(limit);
-    result.suggestions = (await stmt.all<SuggestionRecord>()).results ?? [];
-  }
+    if (!query.entity || query.entity === 'suggestions') {
+      const stmt = query.status
+        ? db
+            .prepare(
+              `SELECT id, kind, author_name, lang, body, answer, is_public, status, created_at
+               FROM suggestions WHERE status = ? ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(query.status, limit)
+        : db
+            .prepare(
+              `SELECT id, kind, author_name, lang, body, answer, is_public, status, created_at
+               FROM suggestions ORDER BY created_at DESC LIMIT ?`,
+            )
+            .bind(limit);
+      result.suggestions = (await stmt.all<SuggestionRecord>()).results ?? [];
+    }
 
-  return result;
+    return result;
+  });
 }
 
 export async function moderateItem(
   db: D1Database,
   input: AdminModerateInput,
 ): Promise<boolean> {
-  if (input.entity === 'inquiries') {
+  return withSchemaRetry(db, async () => {
+    if (input.entity === 'inquiries') {
+      const res = await db
+        .prepare(`UPDATE inquiries SET status = ? WHERE id = ?`)
+        .bind(input.status, input.id)
+        .run();
+      return (res.meta?.changes ?? 0) > 0;
+    }
+
+    if (input.entity === 'peer_notes') {
+      const res = await db
+        .prepare(`UPDATE peer_notes SET status = ? WHERE id = ?`)
+        .bind(input.status, input.id)
+        .run();
+      return (res.meta?.changes ?? 0) > 0;
+    }
+
+    if (input.entity === 'comments') {
+      const res = await db
+        .prepare(`UPDATE comments SET status = ? WHERE id = ?`)
+        .bind(input.status, input.id)
+        .run();
+      return (res.meta?.changes ?? 0) > 0;
+    }
+
+    // suggestions (supports optional answer + isPublic updates)
+    const hasAnswer = input.answer !== undefined;
+    const hasIsPublic = input.isPublic !== undefined;
+
+    if (hasAnswer && hasIsPublic) {
+      const res = await db
+        .prepare(`UPDATE suggestions SET status = ?, answer = ?, is_public = ? WHERE id = ?`)
+        .bind(input.status, input.answer, input.isPublic ? 1 : 0, input.id)
+        .run();
+      return (res.meta?.changes ?? 0) > 0;
+    }
+
+    if (hasAnswer) {
+      const res = await db
+        .prepare(`UPDATE suggestions SET status = ?, answer = ? WHERE id = ?`)
+        .bind(input.status, input.answer, input.id)
+        .run();
+      return (res.meta?.changes ?? 0) > 0;
+    }
+
+    if (hasIsPublic) {
+      const res = await db
+        .prepare(`UPDATE suggestions SET status = ?, is_public = ? WHERE id = ?`)
+        .bind(input.status, input.isPublic ? 1 : 0, input.id)
+        .run();
+      return (res.meta?.changes ?? 0) > 0;
+    }
+
     const res = await db
-      .prepare(`UPDATE inquiries SET status = ? WHERE id = ?`)
+      .prepare(`UPDATE suggestions SET status = ? WHERE id = ?`)
       .bind(input.status, input.id)
       .run();
     return (res.meta?.changes ?? 0) > 0;
-  }
-
-  if (input.entity === 'peer_notes') {
-    const res = await db
-      .prepare(`UPDATE peer_notes SET status = ? WHERE id = ?`)
-      .bind(input.status, input.id)
-      .run();
-    return (res.meta?.changes ?? 0) > 0;
-  }
-
-  if (input.entity === 'comments') {
-    const res = await db
-      .prepare(`UPDATE comments SET status = ? WHERE id = ?`)
-      .bind(input.status, input.id)
-      .run();
-    return (res.meta?.changes ?? 0) > 0;
-  }
-
-  // suggestions (supports optional answer + isPublic updates)
-  const hasAnswer = input.answer !== undefined;
-  const hasIsPublic = input.isPublic !== undefined;
-
-  if (hasAnswer && hasIsPublic) {
-    const res = await db
-      .prepare(`UPDATE suggestions SET status = ?, answer = ?, is_public = ? WHERE id = ?`)
-      .bind(input.status, input.answer, input.isPublic ? 1 : 0, input.id)
-      .run();
-    return (res.meta?.changes ?? 0) > 0;
-  }
-
-  if (hasAnswer) {
-    const res = await db
-      .prepare(`UPDATE suggestions SET status = ?, answer = ? WHERE id = ?`)
-      .bind(input.status, input.answer, input.id)
-      .run();
-    return (res.meta?.changes ?? 0) > 0;
-  }
-
-  if (hasIsPublic) {
-    const res = await db
-      .prepare(`UPDATE suggestions SET status = ?, is_public = ? WHERE id = ?`)
-      .bind(input.status, input.isPublic ? 1 : 0, input.id)
-      .run();
-    return (res.meta?.changes ?? 0) > 0;
-  }
-
-  const res = await db
-    .prepare(`UPDATE suggestions SET status = ? WHERE id = ?`)
-    .bind(input.status, input.id)
-    .run();
-  return (res.meta?.changes ?? 0) > 0;
+  });
 }

@@ -80,6 +80,12 @@ export function errorJson(
   );
 }
 
+export function internalErrorJson(context: string, error: unknown): Response {
+  const detail = error instanceof Error ? error.message : String(error);
+  console.error(`[api:${context}]`, detail);
+  return errorJson(500, 'internal_error', 'An unexpected server error occurred');
+}
+
 export async function parseJsonBody(
   request: Request,
   maxBytes = 32_768,

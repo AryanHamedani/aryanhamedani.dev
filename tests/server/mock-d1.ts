@@ -71,10 +71,15 @@ class SqlitePreparedStatement {
   }
 }
 
-export function createMockD1(): { db: D1Database; close: () => void } {
+export function createMockD1(options: { applyMigrations?: boolean } = {}): {
+  db: D1Database;
+  close: () => void;
+} {
   const sqlite = new DatabaseSync(':memory:');
-  const migrationSql = readFileSync(INIT_SQL_PATH, 'utf8');
-  sqlite.exec(migrationSql);
+  if (options.applyMigrations !== false) {
+    const migrationSql = readFileSync(INIT_SQL_PATH, 'utf8');
+    sqlite.exec(migrationSql);
+  }
 
   const db = {
     prepare(query: string): D1PreparedStatement {

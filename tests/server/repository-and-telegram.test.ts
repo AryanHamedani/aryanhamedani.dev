@@ -26,6 +26,8 @@ import { POST as adminInvitesPost } from '../../src/pages/api/admin/invites';
 import { POST as adminModeratePost } from '../../src/pages/api/admin/moderate';
 import { GET as adminQueueGet } from '../../src/pages/api/admin/queue';
 import { GET as commentsGet } from '../../src/pages/api/comments';
+import { GET as notesGet } from '../../src/pages/api/notes';
+import { GET as suggestionsGet } from '../../src/pages/api/suggestions';
 import { POST as telegramWebhookPost } from '../../src/pages/api/telegram/webhook';
 import { createMockD1, createMockKV } from './mock-d1';
 
@@ -144,6 +146,65 @@ describe('D1 repository operations (real SQLite schema)', () => {
       expiresAt: new Date(Date.now() - 60_000).toISOString(),
     });
     expect(await findValidInviteToken(db, expiredHash)).toBeNull();
+  });
+
+  it('auto-bootstraps schema on an unmigrated D1 database and returns structured 500 JSON on unexpected DB failures', async () => {
+    const unmigrated = createMockD1({ applyMigrations: false });
+    try {
+      const env = { DB: unmigrated.db };
+
+      const [notesRes, suggestionsRes, commentsRes] = await Promise.all([
+        notesGet({ locals: { __testEnv: env } } as never),
+        suggestionsGet({ locals: { __testEnv: env } } as never),
+        commentsGet({
+          url: new URL('https://aryanhamedani.dev/api/comments?slug=dual-write-migrations-without-downtime'),
+          locals: { __testEnv: env },
+        } as never),
+      ]);
+
+      expect(notesRes.status).toBe(200);
+      expect(await notesRes.json()).toEqual({ ok: true, data: [] });
+
+      expect(suggestionsRes.status).toBe(200);
+      expect(await suggestionsRes.json()).toEqual({ ok: true, data: [] });
+
+      expect(commentsRes.status).toBe(200);
+      expect(await commentsRes.json()).toEqual({ ok: true, data: [] });
+
+      // Subsequent writes work immediately after lazy bootstrap
+      const created = await createInquiry(unmigrated.db, {
+        intent: 'hi',
+        name: 'Aryan',
+        email: 'aryn.hmd@gmail.com',
+        company: null,
+        message: 'Testing lazy schema bootstrap.',
+      });
+      expect(created.status).toBe('new');
+    } finally {
+      unmigrated.close();
+    }
+
+    // Non-missing-table DB errors return structured JSON 500 rather than throwing HTML
+    const brokenDb = {
+      prepare() {
+        throw new Error('SQLITE_BUSY: database is locked');
+      },
+    } as unknown as D1Database;
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const errRes = await notesGet({ locals: { __testEnv: { DB: brokenDb } } } as never);
+      expect(errRes.status).toBe(500);
+      expect(errRes.headers.get('content-type')).toContain('application/json');
+      expect(await errRes.json()).toEqual({
+        ok: false,
+        error: {
+          code: 'internal_error',
+          message: 'An unexpected server error occurred',
+        },
+      });
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });
 
