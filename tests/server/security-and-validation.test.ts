@@ -50,7 +50,7 @@ describe('security primitives', () => {
     );
   });
 
-  it('verifies admin Bearer header and admin_token cookie fail-closed', async () => {
+  it('verifies admin Bearer header fail-closed and rejects cookie fallback', async () => {
     const env = { ADMIN_TOKEN: 'correct-horse-battery-staple' };
 
     const bearerReq = new Request('https://aryanhamedani.dev/api/admin/queue', {
@@ -61,7 +61,7 @@ describe('security primitives', () => {
     const cookieReq = new Request('https://aryanhamedani.dev/api/admin/queue', {
       headers: { Cookie: 'theme=dark; admin_token=correct-horse-battery-staple' },
     });
-    expect(await verifyAdminRequest(cookieReq, env)).toBe(true);
+    expect(await verifyAdminRequest(cookieReq, env)).toBe(false);
 
     const wrongReq = new Request('https://aryanhamedani.dev/api/admin/queue', {
       headers: { Authorization: 'Bearer wrong-token' },

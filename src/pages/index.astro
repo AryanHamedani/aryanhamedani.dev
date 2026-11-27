@@ -619,8 +619,10 @@ const featuredProjects = projectEntries
         const rest = document.createElement('span');
         rest.textContent = ` · ${note.role} @ ${note.company}`;
 
-        foot.append(author, rest);
-        card.append(body, foot);
+        foot.appendChild(author);
+        foot.appendChild(rest);
+        card.appendChild(body);
+        card.appendChild(foot);
         root.appendChild(card);
       });
     } catch {

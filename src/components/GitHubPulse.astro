@@ -221,7 +221,8 @@
       dot.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
       label.textContent = source === 'fallback' ? 'cached' : stale ? 'stale cache' : 'synced';
-      statusEl.append(dot, label);
+      statusEl.appendChild(dot);
+      statusEl.appendChild(label);
 
       bodyEl.innerHTML = '';
       repos.slice(0, 5).forEach((repo) => {
@@ -254,7 +255,9 @@
         time.className = 'pulse-row__time font-mono-meta';
         time.textContent = timeAgo(repo.pushedAt);
 
-        a.append(lang, main, time);
+        a.appendChild(lang);
+        a.appendChild(main);
+        a.appendChild(time);
         bodyEl.appendChild(a);
       });
     } catch {

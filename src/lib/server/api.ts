@@ -70,7 +70,7 @@ export async function parsePublicSubmission<TSchema extends z.ZodType<PublicSubm
     };
   }
 
-  const clientIp = getClientIp(request);
+  const clientIp = await getClientIp(request, env);
   const rate = await checkRateLimit(env.PULSE_CACHE, `${bucket}:${clientIp}`, rateLimit);
   if (!rate.allowed) {
     return {

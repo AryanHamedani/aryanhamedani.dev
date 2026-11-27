@@ -135,7 +135,11 @@ const items: CommandItem[] = [
   </div>
 </div>
 
-<script id="command-palette-data" type="application/json" set:html={JSON.stringify(items)} />
+<script
+  id="command-palette-data"
+  type="application/json"
+  set:html={JSON.stringify(items).replace(/</g, '\\u003c')}
+/>
 
 <style>
   .cmd-backdrop {

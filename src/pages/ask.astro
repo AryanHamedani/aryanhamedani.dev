@@ -313,13 +313,15 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
           day: 'numeric',
         });
 
-        meta.append(left, date);
+        meta.appendChild(left);
+        meta.appendChild(date);
 
         const q = document.createElement('p');
         q.className = 'qa-question';
         q.textContent = item.body;
 
-        card.append(meta, q);
+        card.appendChild(meta);
+        card.appendChild(q);
 
         if (item.answer) {
           const ans = document.createElement('div');
@@ -331,7 +333,8 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
           const ansBody = document.createElement('p');
           ansBody.className = 'qa-answer-body';
           ansBody.textContent = item.answer;
-          ans.append(lbl, ansBody);
+          ans.appendChild(lbl);
+          ans.appendChild(ansBody);
           card.appendChild(ans);
         }
 

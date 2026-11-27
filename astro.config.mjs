@@ -7,6 +7,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://aryanhamedani.dev',
   output: 'static',
+  session: false,
   adapter: cloudflare({
     imageService: 'passthrough',
   }),

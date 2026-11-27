@@ -1,3 +1,4 @@
+import { timingSafeEqual } from './security';
 import type { AppEnv } from './types';
 
 interface TestLocals {
@@ -38,14 +39,46 @@ export async function getEnv(locals?: unknown): Promise<AppEnv> {
   return {};
 }
 
-export function getClientIp(request: Request): string {
-  const cfIp = request.headers.get('cf-connecting-ip')?.trim();
-  if (cfIp) return cfIp;
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
+function normalizeIpCandidate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 45) return null;
+  if (!/^[0-9a-fA-F:.]+$/.test(trimmed)) return null;
+  return trimmed;
+}
+
+/**
+ * Extracts the visitor IP address safely behind ArvanCloud CDN + Cloudflare Workers.
+ *
+ * When `ARVAN_ORIGIN_SECRET` is configured and matches the incoming `X-Origin-Auth`
+ * header (timing-safe), the request is trusted as coming from ArvanCloud CDN and we
+ * prefer `ar-real-ip` -> first valid IP in `x-forwarded-for` -> `cf-connecting-ip`.
+ * Otherwise (unconfigured secret or untrusted/direct `*.workers.dev` request), we
+ * only trust Cloudflare's `cf-connecting-ip` so clients cannot spoof proxy headers.
+ */
+export async function getClientIp(
+  request: Request,
+  env?: Pick<AppEnv, 'ARVAN_ORIGIN_SECRET'>,
+): Promise<string> {
+  const expectedSecret = env?.ARVAN_ORIGIN_SECRET?.trim();
+  if (expectedSecret) {
+    const providedSecret = request.headers.get('x-origin-auth')?.trim() ?? '';
+    if (providedSecret && (await timingSafeEqual(providedSecret, expectedSecret))) {
+      const arRealIp = normalizeIpCandidate(request.headers.get('ar-real-ip'));
+      if (arRealIp) return arRealIp;
+
+      const forwarded = request.headers.get('x-forwarded-for');
+      if (forwarded) {
+        for (const hop of forwarded.split(',')) {
+          const candidate = normalizeIpCandidate(hop);
+          if (candidate) return candidate;
+        }
+      }
+    }
   }
+
+  const cfIp = normalizeIpCandidate(request.headers.get('cf-connecting-ip'));
+  if (cfIp) return cfIp;
   return 'unknown';
 }
 

@@ -1,6 +1,6 @@
 -- Initial D1 schema for aryanhamedani.dev
--- Run locally: npx wrangler d1 migrations apply aryanhamedani-db --local
--- Run remotely: npx wrangler d1 migrations apply aryanhamedani-db --remote
+-- Run locally: npx wrangler d1 migrations apply aryanhamedani-dev --local
+-- Run remotely: npx wrangler d1 migrations apply aryanhamedani-dev --remote
 
 PRAGMA foreign_keys = ON;
 

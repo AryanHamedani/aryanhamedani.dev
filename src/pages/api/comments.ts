@@ -25,10 +25,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
     }
 
     const comments = await listApprovedComments(env.DB, validatedSlug.data);
-    return json(
-      { ok: true, data: comments },
-      { headers: { 'cache-control': 'public, max-age=60, stale-while-revalidate=300' } },
-    );
+    return json({ ok: true, data: comments }, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
     return internalErrorJson('comments:GET', error);
   }

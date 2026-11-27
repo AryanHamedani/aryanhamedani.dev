@@ -197,7 +197,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         rel.className = 'note-rel';
         rel.textContent = note.relationship;
 
-        meta.append(author, role, rel);
+        meta.appendChild(author);
+        meta.appendChild(role);
+        meta.appendChild(rel);
         footer.appendChild(meta);
 
         if (note.verifiedInvite) {
@@ -208,7 +210,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           footer.appendChild(badge);
         }
 
-        card.append(body, footer);
+        card.appendChild(body);
+        card.appendChild(footer);
         listEl.appendChild(card);
       });
     } catch {

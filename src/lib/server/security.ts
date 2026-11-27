@@ -68,25 +68,6 @@ export function isSafeHttpUrl(raw: string): boolean {
   }
 }
 
-export function parseCookie(cookieHeader: string | null, name: string): string | null {
-  if (!cookieHeader) return null;
-  const parts = cookieHeader.split(';');
-  for (const part of parts) {
-    const idx = part.indexOf('=');
-    if (idx === -1) continue;
-    const key = part.slice(0, idx).trim();
-    if (key === name) {
-      const value = part.slice(idx + 1).trim();
-      try {
-        return decodeURIComponent(value);
-      } catch {
-        return value;
-      }
-    }
-  }
-  return null;
-}
-
 export function extractAdminToken(request: Request): string | null {
   const authHeader = request.headers.get('authorization');
   if (authHeader) {
@@ -95,7 +76,7 @@ export function extractAdminToken(request: Request): string | null {
       return match[1].trim();
     }
   }
-  return parseCookie(request.headers.get('cookie'), 'admin_token');
+  return null;
 }
 
 export async function verifyAdminRequest(

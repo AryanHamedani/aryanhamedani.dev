@@ -295,7 +295,8 @@ const { slug } = Astro.props;
           body.className = 'comment-body';
           body.textContent = c.body;
 
-          card.append(meta, body);
+          card.appendChild(meta);
+          card.appendChild(body);
           listEl.appendChild(card);
         });
       } catch {

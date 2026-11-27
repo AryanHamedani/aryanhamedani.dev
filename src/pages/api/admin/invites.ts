@@ -48,7 +48,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
           expiresAt: record.expires_at,
           createdAt: record.created_at,
           token: rawToken,
-          invitePath: `/notes?invite=${encodeURIComponent(rawToken)}`,
+          invitePath: `/notes/submit?token=${encodeURIComponent(rawToken)}`,
         },
       },
       { status: 201 },

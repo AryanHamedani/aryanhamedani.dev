@@ -396,14 +396,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           const right = document.createElement('span');
           right.className = 'tag';
           right.textContent = `${item.status} · ${String(item.created_at).slice(0, 10)}`;
-          head.append(left, right);
+          head.appendChild(left);
+          head.appendChild(right);
 
           const body = document.createElement('p');
           body.className = 'queue-card-body';
           if (item.lang === 'fa') body.dir = 'rtl';
           body.textContent = item.body ?? item.message ?? '';
 
-          card.append(head, body);
+          card.appendChild(head);
+          card.appendChild(body);
 
           let answerBox: HTMLTextAreaElement | null = null;
           if (entity === 'suggestions') {
@@ -493,12 +495,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (!inviteResult) return;
     const fd = new FormData(inviteForm);
     try {
+      const expiresRaw = String(fd.get('expiresInDays') ?? '').trim();
       const created = await apiFetch<{ token: string; label: string; maxUses: number }>('/api/admin/invites', {
         method: 'POST',
         body: JSON.stringify({
           label: String(fd.get('label') ?? '').trim(),
           maxUses: Number(fd.get('maxUses') ?? 1),
-          expiresInDays: Number(fd.get('expiresInDays') ?? 30),
+          expiresInDays: expiresRaw ? Number(expiresRaw) : null,
         }),
       });
       const fullUrl = `${window.location.origin}/notes/submit?token=${encodeURIComponent(created.token)}`;

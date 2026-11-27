@@ -331,7 +331,7 @@ describe('Telegram moderation & API route handlers', () => {
       data: { token: string; invitePath: string };
     };
     expect(inviteJson.data.token.length).toBeGreaterThan(20);
-    expect(inviteJson.data.invitePath).toContain('/notes?invite=');
+    expect(inviteJson.data.invitePath).toContain('/notes/submit?token=');
 
     const suggestion = await createSuggestion(db, {
       kind: 'topic',
@@ -341,12 +341,29 @@ describe('Telegram moderation & API route handlers', () => {
       isPublic: true,
     });
 
-    const modRes = await adminModeratePost({
+    const cookieDeniedRes = await adminModeratePost({
       request: new Request('https://aryanhamedani.dev/api/admin/moderate', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           Cookie: 'admin_token=admin_secret_987654321',
+        },
+        body: JSON.stringify({
+          entity: 'suggestions',
+          id: suggestion.id,
+          status: 'approved',
+        }),
+      }),
+      locals: { runtime: { env } },
+    } as never);
+    expect(cookieDeniedRes.status).toBe(401);
+
+    const modRes = await adminModeratePost({
+      request: new Request('https://aryanhamedani.dev/api/admin/moderate', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          Authorization: 'Bearer admin_secret_987654321',
         },
         body: JSON.stringify({
           entity: 'suggestions',

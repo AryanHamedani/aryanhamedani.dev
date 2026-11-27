@@ -78,7 +78,8 @@ export async function listApprovedComments(
         `SELECT id, post_slug, author_name, author_url, lang, body, created_at
          FROM comments
          WHERE post_slug = ? AND status = 'approved'
-         ORDER BY created_at ASC`,
+         ORDER BY created_at ASC
+         LIMIT 200`,
       )
       .bind(postSlug)
       .all<CommentRecord>(),
@@ -150,7 +151,8 @@ export async function listApprovedPeerNotes(db: D1Database): Promise<PublicPeerN
         `SELECT id, author_name, role, company, relationship, lang, body, invite_token_id, created_at
          FROM peer_notes
          WHERE status = 'approved'
-         ORDER BY created_at DESC`,
+         ORDER BY created_at DESC
+         LIMIT 200`,
       )
       .all<PeerNoteRecord>(),
   );
@@ -314,7 +316,8 @@ export async function listApprovedPublicSuggestions(
         `SELECT id, kind, author_name, lang, body, answer, created_at
          FROM suggestions
          WHERE status = 'approved' AND is_public = 1
-         ORDER BY created_at DESC`,
+         ORDER BY created_at DESC
+         LIMIT 200`,
       )
       .all<SuggestionRecord>(),
   );

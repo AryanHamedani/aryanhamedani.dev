@@ -25,10 +25,7 @@ export const GET: APIRoute = async ({ locals }) => {
     }
 
     const notes = await listApprovedPeerNotes(env.DB);
-    return json(
-      { ok: true, data: notes },
-      { headers: { 'cache-control': 'public, max-age=120, stale-while-revalidate=600' } },
-    );
+    return json({ ok: true, data: notes }, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
     return internalErrorJson('notes:GET', error);
   }

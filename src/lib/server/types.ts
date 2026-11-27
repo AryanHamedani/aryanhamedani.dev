@@ -133,6 +133,7 @@ export interface AppEnv {
   TELEGRAM_CHAT_ID?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
   ADMIN_TOKEN?: string;
+  ARVAN_ORIGIN_SECRET?: string;
   GITHUB_USERNAME?: string;
   GITHUB_TOKEN?: string;
   PUBLIC_ORIGIN?: string;

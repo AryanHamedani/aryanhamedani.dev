@@ -1,3 +1,7 @@
+interface TurnstileGlobal {
+  reset?: (widgetId?: string) => void;
+}
+
 export interface SubmitJsonFormOptions {
   endpoint: string;
   payload: unknown;
@@ -46,6 +50,18 @@ export async function submitJsonForm({
     statusEl.dataset.state = 'error';
     statusEl.textContent = err instanceof Error ? err.message : genericErrorMessage;
   } finally {
+    const wrapper = form.querySelector<HTMLElement>('[data-turnstile-wrapper]');
+    if (wrapper) {
+      const tokenInput = wrapper.querySelector<HTMLInputElement>('input[name="turnstileToken"]');
+      if (tokenInput && (wrapper.dataset.siteKey ?? '').trim().length > 0) {
+        tokenInput.value = '';
+      }
+      const widgetId = wrapper.dataset.widgetId;
+      const turnstile = (window as Window & { turnstile?: TurnstileGlobal }).turnstile;
+      if (widgetId) {
+        turnstile?.reset?.(widgetId);
+      }
+    }
     submitBtn.disabled = false;
   }
 }

@@ -28,7 +28,7 @@
   ],
   // Non-secret runtime variables. Store secrets via `wrangler secret put` or local `.dev.vars`:
   // TURNSTILE_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
-  // TELEGRAM_WEBHOOK_SECRET, ADMIN_TOKEN, GITHUB_TOKEN (optional)
+  // TELEGRAM_WEBHOOK_SECRET, ADMIN_TOKEN, ARVAN_ORIGIN_SECRET (optional), GITHUB_TOKEN (optional)
   "vars": {
     "GITHUB_USERNAME": "AryanHamedani",
     "PUBLIC_ORIGIN": "https://aryanhamedani.dev",
