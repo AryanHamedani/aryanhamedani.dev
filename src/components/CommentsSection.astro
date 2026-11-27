@@ -3,10 +3,9 @@ import TurnstileWidget from './TurnstileWidget.astro';
 
 interface Props {
   slug: string;
-  defaultLang?: 'en' | 'fa';
 }
 
-const { slug, defaultLang = 'en' } = Astro.props;
+const { slug } = Astro.props;
 ---
 
 <section class="comments-section" aria-labelledby="comments-heading" data-comments-root data-post-slug={slug}>
@@ -25,7 +24,7 @@ const { slug, defaultLang = 'en' } = Astro.props;
   <form class="surface-card comment-form" data-comment-form novalidate>
     <h3 class="comment-form-title">Leave a note</h3>
     <p class="comment-form-hint">
-      Comments are moderated before appearing publicly. English and Persian (فارسی) are both welcome.
+      Comments are moderated before appearing publicly.
     </p>
 
     <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -57,14 +56,6 @@ const { slug, defaultLang = 'en' } = Astro.props;
       </div>
     </div>
 
-    <div class="form-row-lang">
-      <label class="field-label" for={`comment-lang-${slug}`}>Language</label>
-      <select id={`comment-lang-${slug}`} name="lang" class="field-select">
-        <option value="en" selected={defaultLang === 'en'}>English (LTR)</option>
-        <option value="fa" selected={defaultLang === 'fa'}>فارسی (RTL)</option>
-      </select>
-    </div>
-
     <div>
       <label class="field-label" for={`comment-body-${slug}`}>Comment *</label>
       <textarea
@@ -74,7 +65,6 @@ const { slug, defaultLang = 'en' } = Astro.props;
         minlength="3"
         maxlength="2000"
         class="field-textarea"
-        dir={defaultLang === 'fa' ? 'rtl' : 'ltr'}
         placeholder="Share a technical note, question, or counter-perspective..."
       ></textarea>
     </div>
@@ -248,14 +238,6 @@ const { slug, defaultLang = 'en' } = Astro.props;
     const form = root.querySelector<HTMLFormElement>('[data-comment-form]');
     const statusEl = root.querySelector<HTMLElement>('[data-form-status]');
     const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit-btn]');
-    const langSelect = form?.querySelector<HTMLSelectElement>('select[name="lang"]');
-    const bodyTextarea = form?.querySelector<HTMLTextAreaElement>('textarea[name="body"]');
-
-    langSelect?.addEventListener('change', () => {
-      if (bodyTextarea) {
-        bodyTextarea.dir = langSelect.value === 'fa' ? 'rtl' : 'ltr';
-      }
-    });
 
     async function loadComments() {
       if (!listEl || !countEl || !slug) return;
@@ -282,10 +264,6 @@ const { slug, defaultLang = 'en' } = Astro.props;
         comments.forEach((c) => {
           const card = document.createElement('article');
           card.className = 'comment-card';
-          if (c.lang === 'fa') {
-            card.dir = 'rtl';
-            card.lang = 'fa';
-          }
 
           const meta = document.createElement('div');
           meta.className = 'comment-card-meta';
@@ -341,7 +319,7 @@ const { slug, defaultLang = 'en' } = Astro.props;
         postSlug: slug,
         authorName: String(fd.get('authorName') ?? '').trim(),
         authorUrl: String(fd.get('authorUrl') ?? '').trim() || undefined,
-        lang: (String(fd.get('lang') ?? 'en') === 'fa' ? 'fa' : 'en') as 'en' | 'fa',
+        lang: 'en' as const,
         body: String(fd.get('body') ?? '').trim(),
         turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
         website: String(fd.get('website') ?? ''),

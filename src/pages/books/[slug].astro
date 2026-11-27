@@ -1,0 +1,96 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const books = await getCollection('books', ({ data }) => !data.draft);
+  return books.map((book) => ({
+    params: { slug: book.id },
+    props: { book },
+  }));
+}
+
+const { book } = Astro.props;
+const { Content } = await render(book);
+---
+
+<BaseLayout
+  title={`${book.data.title} — Books`}
+  description={book.data.verdict ?? `Reading notes on ${book.data.title} by ${book.data.author}.`}
+  ogType="article"
+>
+  <article class="container-editorial page-shell">
+    <div class="container-reading">
+      <a href="/books" class="back-link font-mono-meta">← All Books</a>
+
+      <header class="book-header">
+        <div class="book-meta font-mono-meta">
+          <span>{book.data.category}</span>
+          {book.data.yearRead && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Read {book.data.yearRead}</span>
+            </>
+          )}
+          {book.data.rating && <span class="tag tag-accent">{book.data.rating}/5</span>}
+        </div>
+
+        <h1 class="book-title">{book.data.title}</h1>
+        <p class="book-author">by {book.data.author}</p>
+        {book.data.verdict && <p class="book-verdict">{book.data.verdict}</p>}
+      </header>
+
+      <div class="editorial-prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link {
+    display: inline-flex;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    text-decoration: none;
+    margin-bottom: 2rem;
+  }
+
+  .back-link:hover {
+    color: var(--ink-display);
+  }
+
+  .book-header {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .book-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .book-title {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    font-weight: 500;
+  }
+
+  .book-author {
+    margin: 0.5rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+  }
+
+  .book-verdict {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--ink-primary);
+  }
+</style>

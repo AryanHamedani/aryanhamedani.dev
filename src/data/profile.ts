@@ -63,11 +63,10 @@ export interface Profile {
 
 export const profile: Profile = {
   name: 'Aryan Hamedani',
-  // TODO: confirm with Aryan — canonical title: "Technical Manager & Backend Developer" (resume) vs "Associate Technical Manager & Backend Engineer" (previous portfolio)
-  role: 'Backend Engineer & Technical Manager',
-  headline: 'Backend systems that survive growth without stopping production.',
+  role: 'Backend Systems Engineer & Technical Manager',
+  headline: 'Aryan Hamedani, Backend Systems Engineer',
   subheadline:
-    'Backend engineer and technical manager at Idekavan, leading Dobare — a multi-tenant customer-loyalty SaaS — and reliability work on the shared messaging infrastructure behind it.',
+    "Engineering manager and systems programmer leading Dobare's 80-app Django monolith, PostgreSQL migrations, Go and Kafka messaging pipelines, and 45-pod Kubernetes infrastructure.",
   location: 'Tehran, Iran',
   timezone: 'Asia/Tehran',
   availability: 'Open to remote roles while remaining in Iran.',

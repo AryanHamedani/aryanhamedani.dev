@@ -9,30 +9,44 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   ogType?: 'website' | 'article';
-  lang?: 'en' | 'fa';
   noIndex?: boolean;
+  isHome?: boolean;
 }
 
 const {
   title,
-  description = 'Aryan Hamedani — Technical Manager & Backend Systems Engineer in Tehran. Production Django, PostgreSQL, Celery, Kubernetes, and developer tooling.',
+  description = 'Aryan Hamedani — Backend Systems Engineer & Technical Manager in Tehran. Production Django monoliths, PostgreSQL cutovers, Go/Kafka messaging pipelines, and Kubernetes infrastructure.',
   canonicalPath,
   ogType = 'website',
-  lang = 'en',
   noIndex = false,
+  isHome = false,
 } = Astro.props;
 
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://aryanhamedani.dev';
 const path = canonicalPath ?? Astro.url.pathname;
 const canonicalUrl = `${siteOrigin}${path.startsWith('/') ? path : `/${path}`}`;
-const fullTitle = title === 'Aryan Hamedani' ? title : `${title} — Aryan Hamedani`;
+const fullTitle =
+  title === 'Aryan Hamedani'
+    ? 'Aryan Hamedani: Backend & Distributed Systems Engineering'
+    : `${title} — Aryan Hamedani`;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html
+  lang="en"
+  data-type="software"
+  data-radius="sharp"
+  data-ground="sand"
+  data-buttons="arrow"
+  data-motion
+  data-theme="light"
+>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#eef0f3" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -43,11 +57,13 @@ const fullTitle = title === 'Aryan Hamedani' ? title : `${title} — Aryan Hamed
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${siteOrigin}/share.jpg`} />
     <meta property="og:site_name" content="Aryan Hamedani" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${siteOrigin}/share.jpg`} />
 
     <link
       rel="alternate"
@@ -59,34 +75,84 @@ const fullTitle = title === 'Aryan Hamedani' ? title : `${title} — Aryan Hamed
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap"
       rel="stylesheet"
     />
 
+    <link rel="stylesheet" href="/assets/kit/system.css" />
+    <link rel="stylesheet" href="/assets/kit/ui/cards.css" />
+    <link rel="stylesheet" href="/assets/kit/motion/motion.css" />
+    <link rel="stylesheet" href="/assets/kit/backgrounds/backgrounds.css" />
+    <link rel="stylesheet" href="/assets/kit/diagrams/diagram.css" />
+    <link rel="stylesheet" href="/assets/kit/layout/layout.css" />
+    <link rel="stylesheet" href="/assets/kit/icons/icon.css" />
+
+    {isHome && (
+      <>
+        <link rel="modulepreload" href="/assets/kit/moments/moments.js" />
+        <link rel="modulepreload" href="/assets/kit/moments/lib.js" />
+        <link rel="modulepreload" href="/assets/kit/moments/liquid-type/moment.js" />
+      </>
+    )}
+
+    <style is:inline>
+      :root {
+        --p-bg: #eef0f3;
+        --p-surface: #e2e5ea;
+        --p-ink: #0b0c0e;
+        --p-muted: #5d6470;
+        --p-accent: #1f2de6;
+        --p-accent-ink: #ffffff;
+        --p-action: #1f2de6;
+        --p-action-ink: #ffffff;
+        --p-inv-bg: #0b0c0e;
+        --p-inv-surface: #17181a;
+        --p-inv-ink: #eef0f3;
+        --p-inv-muted: #8e8f92;
+        --p-inv-accent: #eef0f3;
+        --p-inv-accent-ink: #0b0c0e;
+        --p-inv-action: #eef0f3;
+        --p-inv-action-ink: #0b0c0e;
+        --font-display: "Host Grotesk", system-ui, sans-serif;
+        --font-text: "Host Grotesk", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        --display-weight: 500;
+        --display-tracking: -0.035em;
+        --display-tracking-xl: -0.04em;
+      }
+    </style>
+
     <script is:inline>
       (function () {
+        document.documentElement.classList.add('m-enter', 'mo-js');
+        setTimeout(function () {
+          document.documentElement.classList.add('m-enter-done');
+        }, 700);
+        setTimeout(function () {
+          document.documentElement.classList.add('mo-safe');
+        }, 2500);
         try {
           var stored = localStorage.getItem('theme');
-          var theme =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark';
+          var theme = stored === 'dark' || stored === 'light' ? stored : 'light';
           document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0c0e' : '#eef0f3');
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-theme', 'light');
         }
       })();
     </script>
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <!-- deal: software | palette cool-grey-cobalt | type host | radius sharp | hero collage | moment liquid-type | nav nav-mega | footer footer-columns | close close-word | rhythm space | buttons arrow | mark wordmark | ground sand -->
     <Header currentPath={Astro.url.pathname} />
-    <main id="main-content" tabindex="-1">
+    <main id="top" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer isHome={isHome} />
     <CommandPalette />
+
+    <script type="module" src="/assets/kit/system.js"></script>
+    <script type="module" src="/assets/kit/layout/layout.js"></script>
   </body>
 </html>

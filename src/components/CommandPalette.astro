@@ -22,7 +22,8 @@ const items: CommandItem[] = [
   { id: 'page-home', title: 'Home', subtitle: 'Overview & live engineering pulse', group: 'Pages', href: '/', keywords: 'home index start' },
   { id: 'page-work', title: 'Work & Case Studies', subtitle: 'Production architecture & systems engineering', group: 'Pages', href: '/work', keywords: 'work case studies architecture dobare idekavan' },
   { id: 'page-projects', title: 'Open-Source Lab', subtitle: 'Curated open-source projects & tooling', group: 'Pages', href: '/projects', keywords: 'projects oss github repos' },
-  { id: 'page-writing', title: 'Writing', subtitle: 'Technical essays & field notes (EN / FA)', group: 'Pages', href: '/writing', keywords: 'writing blog essays articles persian farsi' },
+  { id: 'page-writing', title: 'Writing', subtitle: 'Technical essays & field notes', group: 'Pages', href: '/writing', keywords: 'writing blog essays articles' },
+  { id: 'page-books', title: 'Books', subtitle: 'Reading log, technical books & verdicts', group: 'Pages', href: '/books', keywords: 'books reading library reviews notes' },
   { id: 'page-notes', title: 'Peer Notes', subtitle: 'What colleagues say about working with Aryan', group: 'Pages', href: '/notes', keywords: 'notes testimonials peers colleagues recommendations' },
   { id: 'page-ask', title: 'Ask / AMA', subtitle: 'Public Q&A, topic suggestions, or anonymous feedback', group: 'Pages', href: '/ask', keywords: 'ask ama questions feedback suggestions' },
   { id: 'page-about', title: 'About', subtitle: 'Background, timeline & resume', group: 'Pages', href: '/about', keywords: 'about bio career timeline resume' },
@@ -43,7 +44,7 @@ const items: CommandItem[] = [
     .map((entry) => ({
       id: `writing-${entry.id}`,
       title: entry.data.title,
-      subtitle: entry.data.lang === 'fa' ? 'FA · Essay' : entry.data.tags.slice(0, 3).join(' · ') || 'Essay',
+      subtitle: entry.data.tags.slice(0, 3).join(' · ') || 'Essay',
       group: 'Writing' as const,
       href: `/writing/${entry.id}`,
       keywords: `${entry.data.title} ${entry.data.description} ${entry.data.tags.join(' ')} ${entry.data.lang}`,
@@ -70,7 +71,7 @@ const items: CommandItem[] = [
   {
     id: 'action-theme',
     title: 'Toggle Dark / Light Theme',
-    subtitle: 'Switch between 911 Dark and Warm Paper Light',
+    subtitle: 'Switch between Cool Grey Light and Obsidian Dark',
     group: 'Actions',
     action: 'toggle-theme',
     keywords: 'theme dark light mode appearance',

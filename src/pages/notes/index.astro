@@ -17,7 +17,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </div>
       <p class="page-lead">
         First-hand notes from engineers, leads, and teammates I have worked alongside. Every note is
-        reviewed before publication — English and Persian (فارسی) are both welcome.
+        reviewed before publication.
       </p>
     </header>
 
@@ -178,10 +178,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       notes.forEach((note) => {
         const card = document.createElement('article');
         card.className = 'note-card';
-        if (note.lang === 'fa') {
-          card.dir = 'rtl';
-          card.lang = 'fa';
-        }
 
         const body = document.createElement('p');
         body.className = 'note-body';

@@ -24,22 +24,13 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 
           <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-          <div class="form-row-2">
-            <div>
-              <label class="field-label" for="ask-kind">Kind</label>
-              <select id="ask-kind" name="kind" class="field-select">
-                <option value="ama">AMA Question</option>
-                <option value="topic">Essay / Topic Suggestion</option>
-                <option value="feedback">Feedback (Public or Private)</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="ask-lang">Language</label>
-              <select id="ask-lang" name="lang" class="field-select">
-                <option value="en">English (LTR)</option>
-                <option value="fa">فارسی (RTL)</option>
-              </select>
-            </div>
+          <div>
+            <label class="field-label" for="ask-kind">Kind</label>
+            <select id="ask-kind" name="kind" class="field-select">
+              <option value="ama">AMA Question</option>
+              <option value="topic">Essay / Topic Suggestion</option>
+              <option value="feedback">Feedback (Public or Private)</option>
+            </select>
           </div>
 
           <div>
@@ -287,12 +278,6 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
     feedback: 'Feedback',
   };
 
-  const langSelect = document.getElementById('ask-lang') as HTMLSelectElement | null;
-  const bodyEl = document.getElementById('ask-body') as HTMLTextAreaElement | null;
-  langSelect?.addEventListener('change', () => {
-    if (bodyEl) bodyEl.dir = langSelect.value === 'fa' ? 'rtl' : 'ltr';
-  });
-
   async function loadSuggestions() {
     const listEl = document.getElementById('qa-list');
     const countEl = document.getElementById('qa-count');
@@ -318,10 +303,6 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
       items.forEach((item) => {
         const card = document.createElement('article');
         card.className = 'qa-card';
-        if (item.lang === 'fa') {
-          card.dir = 'rtl';
-          card.lang = 'fa';
-        }
 
         const meta = document.createElement('div');
         meta.className = 'qa-meta';
@@ -384,7 +365,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
     const payload = {
       kind: String(fd.get('kind') ?? 'ama') as 'topic' | 'ama' | 'feedback',
       authorName: String(fd.get('authorName') ?? '').trim() || undefined,
-      lang: (String(fd.get('lang') ?? 'en') === 'fa' ? 'fa' : 'en') as 'en' | 'fa',
+      lang: 'en' as const,
       body: String(fd.get('body') ?? '').trim(),
       isPublic: fd.get('isPublic') === 'on',
       turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),

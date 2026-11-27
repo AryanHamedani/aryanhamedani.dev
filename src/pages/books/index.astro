@@ -1,0 +1,256 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const books = (await getCollection('books', ({ data }) => !data.draft)).sort((a, b) => {
+  if (a.data.status !== b.data.status) return a.data.status === 'reading' ? -1 : 1;
+  const yearDiff = (b.data.yearRead ?? 0) - (a.data.yearRead ?? 0);
+  if (yearDiff !== 0) return yearDiff;
+  return a.data.order - b.data.order;
+});
+
+const readingNow = books.filter((b) => b.data.status === 'reading');
+const finished = books.filter((b) => b.data.status === 'read');
+---
+
+<BaseLayout
+  title="Books"
+  description="Technical and non-fiction books read by Aryan Hamedani, with concise engineering notes and verdicts."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <span class="eyebrow">Reading log</span>
+      <h1 class="page-title">Books</h1>
+      <p class="page-lead">
+        Books on distributed systems, software design, engineering management, and adjacent craft —
+        with short notes on what held up in practice.
+      </p>
+    </header>
+
+    {
+      books.length === 0 ? (
+        <div class="surface-well books-empty">
+          <h2 class="books-empty__title">Reading log is being catalogued</h2>
+          <p class="books-empty__body">
+            Book notes and verdicts are added here only after reading and distilling what actually
+            changed how I design or operate systems. Check back shortly, or suggest a book on the{' '}
+            <a href="/ask">Ask / AMA</a> board.
+          </p>
+        </div>
+      ) : (
+        <div class="books-sections">
+          {readingNow.length > 0 && (
+            <section class="books-group" aria-labelledby="reading-now-h">
+              <h2 id="reading-now-h" class="group-title">Currently reading</h2>
+              <div class="books-grid">
+                {readingNow.map((book) => (
+                  <a href={`/books/${book.id}`} class="surface-card surface-card-interactive book-card">
+                    <div class="book-card__meta font-mono-meta">
+                      <span>{book.data.category}</span>
+                      <span class="tag tag-accent">Reading</span>
+                    </div>
+                    <h3 class="book-card__title">{book.data.title}</h3>
+                    <p class="book-card__author">{book.data.author}</p>
+                    {book.data.verdict && <p class="book-card__verdict">{book.data.verdict}</p>}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {finished.length > 0 && (
+            <section class="books-group" aria-labelledby="finished-h">
+              <h2 id="finished-h" class="group-title">Read</h2>
+              <div class="books-list">
+                {finished.map((book) => (
+                  <a href={`/books/${book.id}`} class="book-row">
+                    <div class="book-row__main">
+                      <span class="book-row__title">{book.data.title}</span>
+                      <span class="book-row__author">{book.data.author}</span>
+                      {book.data.verdict && <p class="book-row__verdict">{book.data.verdict}</p>}
+                    </div>
+                    <div class="book-row__meta font-mono-meta">
+                      <span>{book.data.category}</span>
+                      {book.data.yearRead && <span>{book.data.yearRead}</span>}
+                      {book.data.rating && <span class="tag">{book.data.rating}/5</span>}
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page-header {
+    max-width: 720px;
+    margin-bottom: 3rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 500;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .books-empty {
+    max-width: 680px;
+    padding: 2rem;
+  }
+
+  .books-empty__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--ink-display);
+  }
+
+  .books-empty__body {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .books-empty__body a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .books-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .group-title {
+    margin: 0 0 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 500;
+  }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .books-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .book-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .book-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .book-card__title {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 500;
+    color: var(--ink-display);
+  }
+
+  .book-card__author {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-secondary);
+  }
+
+  .book-card__verdict {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .books-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .book-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 140ms ease;
+  }
+
+  .book-row:first-child {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .book-row:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .book-row:hover .book-row__title {
+    color: var(--accent);
+  }
+
+  .book-row__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-width: 62ch;
+  }
+
+  .book-row__title {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--ink-display);
+    transition: color 140ms ease;
+  }
+
+  .book-row__author {
+    font-size: 0.9375rem;
+    color: var(--ink-secondary);
+  }
+
+  .book-row__verdict {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .book-row__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+</style>

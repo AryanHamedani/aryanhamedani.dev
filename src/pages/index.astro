@@ -24,556 +24,1059 @@ const featuredProjects = projectEntries
 const latestWriting = writingEntries
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, 4);
+
+const workCards: Record<string, { title: string; summary: string; nodes: [string, string, string] }> = {
+  'dobare-mongodb-to-postgresql': {
+    title: 'MongoDB to PostgreSQL cutover architecture',
+    summary: 'Moved a live 80-app Django monolith onto PostgreSQL with 25 isolated Celery queues above 99.9% uptime.',
+    nodes: ['MongoDB', 'Dual-write', 'PostgreSQL'],
+  },
+  'go-kafka-messaging-hardening': {
+    title: 'Go and Kafka messaging pipeline hardening',
+    summary: 'Isolated per-provider worker pools and deferred webhook reconciliation, cutting analytic queries by 85 to 95%.',
+    nodes: ['Kafka', 'Go pools', 'Webhooks'],
+  },
+  'nine-gateway-payment-subsystem': {
+    title: 'Nine-gateway payment router service',
+    summary: 'Unified nine Iranian payment gateways behind one domain contract with PostgreSQL pending-intent locks.',
+    nodes: ['Checkout', 'PG Lock', '9 Gateways'],
+  },
+  'kubernetes-cost-allocation': {
+    title: 'Kubernetes cluster cost allocation tool',
+    summary: 'Reconciled Prometheus pod metrics against cloud invoices, cutting shared cluster resource usage by 30%.',
+    nodes: ['Prometheus', 'Reconciler', 'COGS Map'],
+  },
+};
+
+const projectCards: Record<string, { title: string; cmd: string }> = {
+  'django-signet': { title: 'Django token library', cmd: '$ pip install django-signet' },
+  quarry: { title: 'Database query CLI tool', cmd: '$ quarry inspect --plan' },
+  sidetunnel: { title: 'Split-tunnel proxy daemon', cmd: '$ sidetunnel up --route' },
+  'kubectl-vpn': { title: 'Kubernetes VPN wrapper', cmd: '$ kubectl-vpn get pods' },
+  'omarchy-system-monitor': { title: 'Linux system monitor app', cmd: '$ omarchy-monitor --cpu' },
+  'claude-yank': { title: 'Terminal clipboard utility', cmd: '$ claude-yank --last' },
+};
 ---
 
-<BaseLayout title="Aryan Hamedani" description={profile.subheadline}>
-  <div class="container-editorial home-stack">
-    <!-- Hero -->
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-meta font-mono-meta">
-        <span>{profile.role}</span>
-        <span aria-hidden="true">·</span>
-        <span>{profile.location}</span>
-      </div>
-
-      <h1 id="hero-heading" class="hero-title">{profile.headline}</h1>
-      <p class="hero-lead">{profile.subheadline}</p>
-
-      <div class="hero-actions">
-        <a href="/work" class="btn btn-primary">Read Case Studies</a>
-        <a href="/contact" class="btn btn-secondary">Get in Touch</a>
-        <a href={profile.resumePath} class="btn btn-ghost font-mono-meta" style="font-size: 0.8125rem;">
-          Resume PDF ↗
-        </a>
-      </div>
-
-      <div class="hero-strip">
-        <div class="hero-stat">
-          <span class="hero-stat-label font-mono-meta">Focus</span>
-          <span class="hero-stat-val">Python · Django · Go · PostgreSQL · Kafka · K8s</span>
-        </div>
-        <div class="hero-stat">
-          <span class="hero-stat-label font-mono-meta">Status</span>
-          <span class="hero-stat-val">{profile.availability}</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Engineering Pulse -->
-    <GitHubPulse />
-
-    <!-- Featured Case Studies -->
-    <section class="home-section" aria-labelledby="work-heading">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Selected Work</span>
-          <h2 id="work-heading" class="section-title">Production Case Studies</h2>
-        </div>
-        <a href="/work" class="section-more font-mono-meta">All work →</a>
-      </div>
-
-      <div class="work-grid">
-        {
-          featuredWork.map((entry, idx) => (
-            <a href={`/work/${entry.id}`} class="surface-card surface-card-interactive work-card">
-              <div class="work-card-head font-mono-meta">
-                <span class="work-num">0{idx + 1}</span>
-                <span>{entry.data.company}</span>
-              </div>
-              <h3 class="work-card-title">{entry.data.title}</h3>
-              <p class="work-card-summary">{entry.data.summary}</p>
-              {entry.data.metrics.length > 0 && (
-                <div class="work-card-metrics">
-                  {entry.data.metrics.slice(0, 2).map((m) => (
-                    <span class="tag tag-accent">{m}</span>
-                  ))}
-                </div>
-              )}
+<BaseLayout title="Aryan Hamedani" description={profile.subheadline} isHome={true}>
+  <!-- Screen 1: Dealt Collage Hero -->
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="hero__text span-5">
+          <h1 id="hero-h">{profile.headline}</h1>
+          <p class="hero__lead">{profile.subheadline}</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/work">
+              Read case studies
+              <svg class="m-arrow" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 8h9M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- Open-Source Lab Shelf -->
-    <section class="home-section" aria-labelledby="projects-heading">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Open-Source Lab</span>
-          <h2 id="projects-heading" class="section-title">Selected Tooling &amp; Craft</h2>
+            <a class="btn btn--secondary" href="/writing">Read writing</a>
+          </div>
+          <p class="hero__proof">
+            99.9%+ availability across live database cutovers, 9 payment gateways, and 25+ isolated Celery queues.
+          </p>
         </div>
-        <a href="/projects" class="section-more font-mono-meta">Full catalog →</a>
+
+        <div
+          class="hero__art span-6 start-7"
+          role="img"
+          aria-label="Production topology console showing Dobare Kubernetes services, dual-write cutover status, and isolated messaging queues"
+        >
+          <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+            <div class="d-win__bar">
+              <span class="d-win__dots"><i></i><i></i><i></i></span>
+              <span>dobare-prod · k8s-cluster</span>
+            </div>
+            <div class="d-win__body">
+              <div class="d-side">
+                <span>Cluster</span>
+                <span class="is-on">Services</span>
+                <span>Cutover</span>
+                <span>Queues</span>
+                <span>Gateways</span>
+              </div>
+              <div class="d-main">
+                <div class="d-main__head">
+                  <span>Production services</span>
+                  <span class="d-btn">45 pods</span>
+                </div>
+                <div class="d-rows">
+                  <div class="d-row">
+                    <span class="d-thumb" style="background:#dbe4ff;color:#1f2de6;">PG</span>
+                    <div><b>pg-cutover-dualwrite</b><small>MongoDB to PostgreSQL</small></div>
+                    <span class="num">99.94%</span>
+                    <span class="d-chip">Verified</span>
+                  </div>
+                  <div class="d-row">
+                    <span class="d-thumb" style="background:#e2f3ea;color:#156e40;">GO</span>
+                    <div><b>kafka-sms-router</b><small>Per-provider HTTP pools</small></div>
+                    <span class="num">14 ms</span>
+                    <span class="d-chip">Healthy</span>
+                  </div>
+                  <div class="d-row">
+                    <span class="d-thumb" style="background:#e8ecf5;color:#0b0c0e;">PY</span>
+                    <div><b>payment-registry</b><small>9 gateways · PG lock</small></div>
+                    <span class="num">0 dupes</span>
+                    <span class="d-chip">Locked</span>
+                  </div>
+                  <div class="d-row">
+                    <span class="d-thumb" style="background:#e8ecf5;color:#0b0c0e;">MQ</span>
+                    <div><b>celery-otp-priority</b><small>Isolated RabbitMQ lane</small></div>
+                    <span class="num">25 lanes</span>
+                    <span class="d-chip">Isolated</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ly-piece ly-piece--note d-card" aria-hidden="true">
+            <div class="d-note__head">Dual-write cutover · wallet</div>
+            <div class="d-note__line"><i>✓</i><span><b>Shadow parity</b> · 0 drift rows</span></div>
+            <div class="d-note__line"><i>✓</i><span><b>25 Celery queues</b> · isolated</span></div>
+            <div class="d-note__line"><i>✓</i><span><b>PostgreSQL</b> · primary traffic</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 2: Systems Architecture Diagrams -->
+  <section class="section" id="systems" style="--h: 1; --hm: 2" aria-labelledby="systems-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="systems-h">Production systems architecture</h2>
+        <p class="sec-lead">Two production bottlenecks solved at the storage and transport layers.</p>
       </div>
 
-      <div class="oss-grid">
-        {
-          featuredProjects.map((project) => (
-            <a
-              href={project.data.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="surface-card surface-card-interactive oss-card"
+      <div class="grid arch-grid">
+        <article class="card card--open span-6 arch-card">
+          <div class="panel panel--flush arch-panel">
+            <svg
+              class="arch-svg"
+              viewBox="0 0 560 280"
+              role="img"
+              aria-label="Go and Kafka per-provider queue isolation diagram showing outbound SMS flowing through isolated pools to three provider lanes and deferred webhook reconciliation"
             >
-              <div class="oss-card-top">
-                <span class="oss-name font-mono-meta">{project.data.name}</span>
-                <span class="tag">{project.data.language}</span>
-              </div>
-              <p class="oss-tagline">{project.data.tagline}</p>
-            </a>
-          ))
-        }
-      </div>
-    </section>
+              <rect width="560" height="280" fill="#f7f8fa" />
+              <g stroke="#d5d9e0" stroke-width="1">
+                <line x1="0" y1="70" x2="560" y2="70" />
+                <line x1="0" y1="140" x2="560" y2="140" />
+                <line x1="0" y1="210" x2="560" y2="210" />
+              </g>
+              <g fill="none" stroke="#1f2de6" stroke-width="2">
+                <path d="M138 140 H206" />
+                <path d="M326 140 H364 V64 H396" />
+                <path d="M326 140 H396" />
+                <path d="M326 140 H364 V216 H396" />
+              </g>
+              <g fill="#1f2de6">
+                <circle cx="206" cy="140" r="3.5" />
+                <circle cx="396" cy="64" r="3.5" />
+                <circle cx="396" cy="140" r="3.5" />
+                <circle cx="396" cy="216" r="3.5" />
+              </g>
+              <g>
+                <rect x="24" y="108" width="114" height="64" rx="4" fill="#ffffff" stroke="#0b0c0e" stroke-width="1.25" />
+                <text x="81" y="136" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">Kafka topic</text>
+                <text x="81" y="155" text-anchor="middle" fill="#3b404a" font-family="Host Grotesk, sans-serif" font-size="12">Outbound SMS</text>
 
-    <!-- Latest Writing -->
-    <section class="home-section" aria-labelledby="writing-heading">
-      <div class="section-head">
+                <rect x="206" y="104" width="120" height="72" rx="4" fill="#0b0c0e" />
+                <text x="266" y="136" text-anchor="middle" fill="#eef0f3" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">Go Router</text>
+                <text x="266" y="155" text-anchor="middle" fill="#c7cdd8" font-family="Host Grotesk, sans-serif" font-size="12">Isolated pools</text>
+
+                <rect x="396" y="36" width="140" height="56" rx="4" fill="#ffffff" stroke="#1f2de6" stroke-width="1.25" />
+                <text x="466" y="61" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">Provider A</text>
+                <text x="466" y="79" text-anchor="middle" fill="#156e40" font-family="JetBrains Mono, monospace" font-size="12">14 ms · own HTTP</text>
+
+                <rect x="396" y="112" width="140" height="56" rx="4" fill="#ffffff" stroke="#0b0c0e" stroke-width="1.25" />
+                <text x="466" y="137" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">Provider B</text>
+                <text x="466" y="155" text-anchor="middle" fill="#3b404a" font-family="JetBrains Mono, monospace" font-size="12">Dedicated queue</text>
+
+                <rect x="396" y="188" width="140" height="56" rx="4" fill="#ffffff" stroke="#0b0c0e" stroke-width="1.25" />
+                <text x="466" y="213" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">Webhook sync</text>
+                <text x="466" y="231" text-anchor="middle" fill="#1f2de6" font-family="JetBrains Mono, monospace" font-size="12">-90% store load</text>
+              </g>
+            </svg>
+          </div>
+          <div class="arch-body">
+            <h3>Go and Kafka queue isolation</h3>
+            <p>
+              Separated shared SMS workers into per-provider pools and deferred webhook reconciliation, cutting analytic-store queries by 85 to 95%.
+            </p>
+            <a class="link" href="/work/go-kafka-messaging-hardening">Read messaging case study</a>
+          </div>
+        </article>
+
+        <article class="card card--open span-6 arch-card">
+          <div class="panel panel--flush arch-panel">
+            <svg
+              class="arch-svg"
+              viewBox="0 0 560 280"
+              role="img"
+              aria-label="Live MongoDB to PostgreSQL dual-write cutover diagram showing feature-flagged shadow writes, parity verification, and zero-downtime domain cutover"
+            >
+              <rect width="560" height="280" fill="#f7f8fa" />
+              <g stroke="#d5d9e0" stroke-width="1">
+                <line x1="0" y1="70" x2="560" y2="70" />
+                <line x1="0" y1="140" x2="560" y2="140" />
+                <line x1="0" y1="210" x2="560" y2="210" />
+              </g>
+              <g fill="none" stroke="#1f2de6" stroke-width="2">
+                <path d="M152 140 H208" />
+                <path d="M352 114 H408" />
+                <path d="M352 166 H408" stroke="#0b0c0e" stroke-dasharray="4 4" />
+              </g>
+              <g fill="#1f2de6">
+                <circle cx="208" cy="140" r="3.5" />
+                <circle cx="408" cy="114" r="3.5" />
+                <circle cx="408" cy="166" r="3.5" fill="#0b0c0e" />
+              </g>
+              <g>
+                <rect x="24" y="104" width="128" height="72" rx="4" fill="#ffffff" stroke="#0b0c0e" stroke-width="1.25" />
+                <text x="88" y="136" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">Django apps</text>
+                <text x="88" y="155" text-anchor="middle" fill="#3b404a" font-family="Host Grotesk, sans-serif" font-size="12">80 bounded contexts</text>
+
+                <rect x="208" y="88" width="144" height="104" rx="4" fill="#0b0c0e" />
+                <text x="280" y="122" text-anchor="middle" fill="#eef0f3" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">Dual-write gate</text>
+                <text x="280" y="144" text-anchor="middle" fill="#c7cdd8" font-family="Host Grotesk, sans-serif" font-size="12">Shadow parity check</text>
+                <text x="280" y="166" text-anchor="middle" fill="#8fa0ff" font-family="JetBrains Mono, monospace" font-size="12">0 silent drift</text>
+
+                <rect x="408" y="76" width="128" height="64" rx="4" fill="#ffffff" stroke="#1f2de6" stroke-width="1.5" />
+                <text x="472" y="105" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">PostgreSQL</text>
+                <text x="472" y="124" text-anchor="middle" fill="#156e40" font-family="JetBrains Mono, monospace" font-size="12">99.9%+ primary</text>
+
+                <rect x="408" y="152" width="128" height="56" rx="4" fill="#eef0f3" stroke="#5d6470" stroke-width="1.25" />
+                <text x="472" y="177" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500">MongoDB</text>
+                <text x="472" y="195" text-anchor="middle" fill="#3b404a" font-family="JetBrains Mono, monospace" font-size="12">Retired per domain</text>
+              </g>
+            </svg>
+          </div>
+          <div class="arch-body">
+            <h3>Live MongoDB to PostgreSQL cutover</h3>
+            <p>
+              Reorganized a brownfield monolith into 80 bounded-context Django apps and moved live traffic onto PostgreSQL above 99.9% availability.
+            </p>
+            <a class="link" href="/work/dobare-mongodb-to-postgresql">Read cutover case study</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Selected Case Studies -->
+  <section class="section" id="work" style="--h: 1; --hm: 2" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="sec-head sec-head--row">
         <div>
-          <span class="eyebrow">Writing</span>
-          <h2 id="writing-heading" class="section-title">Recent Essays &amp; Notes</h2>
+          <h2 id="work-h">Production case studies</h2>
+          <p class="sec-lead">Constraints, architecture decisions, and measurable outcomes from live systems.</p>
         </div>
-        <a href="/writing" class="section-more font-mono-meta">All writing →</a>
+        <a class="link" href="/work">See all case studies</a>
       </div>
 
-      <div class="writing-list">
+      <div class="grid work-grid">
         {
-          latestWriting.map((post) => {
-            const isRtl = post.data.lang === 'fa';
+          featuredWork.map((entry, idx) => {
+            const card = workCards[entry.id] ?? {
+              title: entry.data.title,
+              summary: entry.data.summary,
+              nodes: ['Input', 'Core', 'Output'] as [string, string, string],
+            };
             return (
-              <a
-                href={`/writing/${post.id}`}
-                class="surface-card surface-card-interactive writing-row"
-                dir={isRtl ? 'rtl' : 'ltr'}
-                lang={post.data.lang}
-              >
-                <div class="writing-row-meta font-mono-meta" dir="ltr">
-                  <time datetime={post.data.pubDate.toISOString()}>
-                    {formatDate(post.data.pubDate, 'en')}
-                  </time>
-                  <span aria-hidden="true">·</span>
-                  <span>{estimateReadingTime(post.body, post.data.lang)}</span>
-                  <span class="tag">{post.data.lang.toUpperCase()}</span>
+              <a href={`/work/${entry.id}`} class="card span-6 work-card">
+                <svg
+                  class="work-diagram"
+                  viewBox="0 0 560 76"
+                  role="img"
+                  aria-label={`Pipeline flow: ${card.nodes[0]} to ${card.nodes[1]} to ${card.nodes[2]}`}
+                >
+                  <rect width="560" height="76" rx="4" fill="#eef0f3" />
+                  <path d="M168 38 H212 M348 38 H392" stroke="#1f2de6" stroke-width="2" />
+                  <rect x="20" y="18" width="148" height="40" rx="4" fill="#ffffff" stroke="#0b0c0e" stroke-width="1.2" />
+                  <text x="94" y="42" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13">{card.nodes[0]}</text>
+                  <rect x="212" y="18" width="136" height="40" rx="4" fill="#0b0c0e" />
+                  <text x="280" y="42" text-anchor="middle" fill="#eef0f3" font-family="JetBrains Mono, monospace" font-size="13">{card.nodes[1]}</text>
+                  <rect x="392" y="18" width="148" height="40" rx="4" fill="#ffffff" stroke="#1f2de6" stroke-width="1.4" />
+                  <text x="466" y="42" text-anchor="middle" fill="#0b0c0e" font-family="JetBrains Mono, monospace" font-size="13">{card.nodes[2]}</text>
+                </svg>
+                <div class="work-card__top font-mono-meta">
+                  <span class="work-card__idx">0{idx + 1}</span>
+                  <span>{entry.data.company} · {entry.data.period}</span>
                 </div>
-                <h3 class="writing-row-title">{post.data.title}</h3>
-                <p class="writing-row-desc">{post.data.description}</p>
+                <h3>{card.title}</h3>
+                <p class="work-card__desc">{card.summary}</p>
               </a>
             );
           })
         }
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Selected Peer Notes -->
-    <section class="home-section" aria-labelledby="notes-heading">
-      <div class="section-head">
+  <!-- Screen 4: Engineering Writing & GitHub Activity (6/6 split matching hero k=6) -->
+  <section class="section" id="writing" style="--h: 1; --hm: 2" aria-labelledby="writing-h">
+    <div class="wrap">
+      <div class="sec-head sec-head--row">
         <div>
-          <span class="eyebrow">Peer Notes</span>
-          <h2 id="notes-heading" class="section-title">Working With Aryan</h2>
+          <h2 id="writing-h">Engineering writing and code</h2>
+          <p class="sec-lead">Field notes on database migrations, distributed systems, and active open-source repositories.</p>
         </div>
-        <a href="/notes" class="section-more font-mono-meta">All notes →</a>
+        <a class="link" href="/writing">See all writing</a>
       </div>
 
-      <div class="home-notes-grid" data-home-notes>
-        <div class="surface-well home-note-placeholder">
-          <p class="home-note-placeholder-text">
-            Colleagues and teammates can leave candid notes about shipping, debugging, and working together.
-          </p>
-          <a href="/notes/submit" class="btn btn-secondary">Write a Peer Note</a>
+      <div class="grid writing-split">
+        <div class="span-6">
+          <div class="rows writing-rows">
+            {
+              latestWriting.map((post) => (
+                <a href={`/writing/${post.id}`} class="writing-row">
+                  <div class="writing-row__main">
+                    <span class="writing-row__title">{post.data.title}</span>
+                    <span class="writing-row__desc">{post.data.description}</span>
+                  </div>
+                  <div class="writing-row__meta font-mono-meta">
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, 'en')}</time>
+                    <span>{estimateReadingTime(post.body, 'en')}</span>
+                  </div>
+                </a>
+              ))
+            }
+            <a href="/work/nine-gateway-payment-subsystem" class="writing-row">
+              <div class="writing-row__main">
+                <span class="writing-row__title">Unifying nine payment gateways behind one domain contract</span>
+                <span class="writing-row__desc">PostgreSQL partial unique indexes and a verification registry to prevent double-spend.</span>
+              </div>
+              <div class="writing-row__meta font-mono-meta">
+                <span>Architecture</span>
+                <span>Case study</span>
+              </div>
+            </a>
+            <a href="/work/kubernetes-cost-allocation" class="writing-row">
+              <div class="writing-row__main">
+                <span class="writing-row__title">Reconciling Kubernetes pod metrics against cloud invoices</span>
+                <span class="writing-row__desc">Attributing shared cluster spend to product lines and cutting resource waste by 30%.</span>
+              </div>
+              <div class="writing-row__meta font-mono-meta">
+                <span>FinOps</span>
+                <span>Case study</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="span-6 start-7">
+          <div class="pulse-visual-wrap">
+            <svg
+              class="pulse-spark"
+              viewBox="0 0 560 190"
+              role="img"
+              aria-label="Open-source repository activity chart across Python, Go, and Linux tooling"
+            >
+              <rect width="560" height="190" rx="6" fill="#0b0c0e" />
+              <g stroke="#232730" stroke-width="1">
+                <line x1="24" y1="45" x2="536" y2="45" />
+                <line x1="24" y1="95" x2="536" y2="95" />
+                <line x1="24" y1="145" x2="536" y2="145" />
+              </g>
+              <text x="24" y="28" fill="#c7cdd8" font-family="JetBrains Mono, monospace" font-size="12">github.com/AryanHamedani · commit cadence</text>
+              <path d="M24 146 L76 132 L128 138 L180 102 L232 114 L284 82 L336 90 L388 64 L440 76 L492 54 L536 46" fill="none" stroke="#6c80ff" stroke-width="2.5" />
+              <g fill="#eef0f3" stroke="#6c80ff" stroke-width="2">
+                <circle cx="180" cy="102" r="4" />
+                <circle cx="284" cy="82" r="4" />
+                <circle cx="388" cy="64" r="4" />
+                <circle cx="492" cy="54" r="4" />
+                <circle cx="536" cy="46" r="4.5" />
+              </g>
+              <text x="24" y="172" fill="#98a0ad" font-family="JetBrains Mono, monospace" font-size="11">Python · Go · Kubernetes · Linux</text>
+            </svg>
+            <GitHubPulse />
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Contact CTA -->
-    <section class="surface-card cta-band" aria-labelledby="cta-heading">
-      <div class="cta-copy">
-        <span class="eyebrow">Start a Conversation</span>
-        <h2 id="cta-heading" class="cta-title">Hiring, architecture consulting, or just saying hi.</h2>
-        <p class="cta-desc">
-          Reach out directly for senior backend / technical management roles, system design reviews,
-          or to ask a question on the public AMA board.
+  <!-- Screen 5: Open-Source Lab -->
+  <section class="section" id="projects" style="--h: 1; --hm: 2" aria-labelledby="projects-h">
+    <div class="wrap">
+      <div class="sec-head sec-head--row">
+        <div>
+          <h2 id="projects-h">Developer tools and packages</h2>
+          <p class="sec-lead">Small, focused software for Python, Go, Kubernetes, and Linux developer workflows.</p>
+        </div>
+        <a class="link" href="/projects">See full catalog</a>
+      </div>
+
+      <div class="grid oss-grid">
+        {
+          featuredProjects.map((project) => {
+            const meta = projectCards[project.id] ?? {
+              title: `${project.data.name} tool`,
+              cmd: `$ ${project.data.name}`,
+            };
+            return (
+              <a
+                href={project.data.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="card span-4 oss-card"
+              >
+                <svg
+                  class="oss-term"
+                  viewBox="0 0 360 64"
+                  role="img"
+                  aria-label={`Command preview for ${project.data.name}: ${meta.cmd}`}
+                >
+                  <rect width="360" height="64" rx="4" fill="#0b0c0e" />
+                  <circle cx="16" cy="16" r="3.5" fill="#4e5460" />
+                  <circle cx="28" cy="16" r="3.5" fill="#4e5460" />
+                  <circle cx="40" cy="16" r="3.5" fill="#4e5460" />
+                  <text x="16" y="45" fill="#eef0f3" font-family="JetBrains Mono, monospace" font-size="13">{meta.cmd}</text>
+                </svg>
+                <div class="oss-card__top">
+                  <h3>{meta.title}</h3>
+                  <span class="tag">{project.data.language}</span>
+                </div>
+                <p>{project.data.tagline}</p>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 6: Dealt Statement Moment (liquid-type) + Engineering Tenets -->
+  <section class="section statement-sec" id="principles" style="--h: 1; --hm: 2" aria-labelledby="principles-h">
+    <div class="wrap">
+      <div class="statement-inner" data-moment="liquid-type" data-moment-opts='{"strength": 0.9}'>
+        <h2 id="principles-h" class="mo-lt__type statement-title">Software that holds under load</h2>
+        <p class="statement-copy">
+          Good backend architecture keeps operational complexity proportional to the team that runs it.
+          Clear domain boundaries, database-enforced invariants, and observable queues outlast rewrites.
         </p>
       </div>
-      <div class="cta-actions">
-        <a href="/contact" class="btn btn-primary">Contact Me</a>
-        <a href="/ask" class="btn btn-secondary">Ask / AMA</a>
+
+      <div class="grid tenets-grid">
+        <div class="card span-4 tenet-card">
+          <h3>Domain boundaries</h3>
+          <p>Modular monoliths let a four-person team ship daily without paying distributed-transaction overhead prematurely.</p>
+        </div>
+        <div class="card span-4 tenet-card">
+          <h3>Storage invariants</h3>
+          <p>Enforce uniqueness, foreign keys, and idempotency inside PostgreSQL rather than hoping concurrent workers behave.</p>
+        </div>
+        <div class="card span-4 tenet-card">
+          <h3>Queue isolation</h3>
+          <p>Separate latency-sensitive user flows from bulk jobs so one slow third-party provider never stalls production.</p>
+        </div>
       </div>
-    </section>
-  </div>
+
+      <div class="statement-links">
+        <a class="link" href="/about">Read engineering background</a>
+        <a class="link" href="/books">Read book notes</a>
+        <a class="link" href="/notes">Read peer notes</a>
+        <a class="link" href="/ask">Ask a technical question</a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .home-stack {
-    padding-top: 4rem;
-    display: flex;
-    flex-direction: column;
-    gap: 5rem;
+  /* Hero collage art frame (sand lit ground + systems console, strictly inside .wrap) */
+  .hero__art {
+    min-width: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface, #e2e5ea) 80%, white), transparent 70%),
+      radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg, #eef0f3) 82%, var(--p-accent)), transparent 70%),
+      var(--ground-bg, #e2e5ea);
   }
 
-  .hero {
-    max-width: 780px;
+  .hero__art > .ly-piece--main {
+    left: 32px;
+    top: 32px;
+    right: 0;
+    width: auto;
   }
 
-  .hero-meta {
+  .hero__art > .ly-piece--note {
+    left: 24px;
+    bottom: 24px;
+    width: 288px;
+    z-index: 2;
+  }
+
+  /* Live HTML Console Window inside hero__art */
+  .d-win {
+    background: #ffffff;
+    border: 1px solid rgba(11, 12, 14, 0.14);
+    border-radius: 6px 0 0 6px;
+    box-shadow: 0 18px 40px -20px rgba(11, 12, 14, 0.3);
+    overflow: hidden;
+    color: #0b0c0e;
+    font-family: var(--font-text);
+  }
+
+  .d-win__bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.55rem;
-    font-size: 0.8125rem;
-    color: var(--ink-muted);
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f4f6f9;
+    border-bottom: 1px solid rgba(11, 12, 14, 0.08);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #3b404a;
   }
 
-  .hero-title {
-    margin: 1rem 0 0;
-    font-size: clamp(2.125rem, 5vw, 3.25rem);
-    font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.03em;
+  .d-win__dots {
+    display: inline-flex;
+    gap: 5px;
   }
 
-  .hero-lead {
-    margin: 1.25rem 0 0;
-    font-size: 1.09375rem;
-    color: var(--ink-secondary);
-    line-height: 1.72;
-    max-width: 62ch;
+  .d-win__dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c7cdd8;
+    display: block;
   }
 
-  .hero-actions {
-    margin-top: 1.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .hero-strip {
-    margin-top: 2.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border-subtle);
+  .d-win__body {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: 112px minmax(0, 1fr);
+    min-height: 340px;
   }
 
-  @media (min-width: 640px) {
-    .hero-strip {
-      grid-template-columns: 1.3fr 1fr;
-    }
-  }
-
-  .hero-stat {
+  .d-side {
+    padding: 14px 12px;
+    background: #fafbfc;
+    border-right: 1px solid rgba(11, 12, 14, 0.08);
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 6px;
+    font-size: 13px;
+    color: #3b404a;
   }
 
-  .hero-stat-label {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-muted);
+  .d-side span {
+    padding: 5px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
   }
 
-  .hero-stat-val {
-    font-size: 0.875rem;
-    color: var(--ink-primary);
+  .d-side span.is-on {
+    background: rgba(31, 45, 230, 0.09);
+    color: #1f2de6;
+    font-weight: 500;
   }
 
-  .section-head {
+  .d-main {
+    padding: 14px 18px;
+    min-width: 0;
+  }
+
+  .d-main__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0b0c0e;
+  }
+
+  .d-btn {
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: #eef0f3;
+    border-radius: 4px;
+    color: #0b0c0e;
+  }
+
+  .d-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .d-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid rgba(11, 12, 14, 0.07);
+    font-size: 13px;
+  }
+
+  .d-row b {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: #0b0c0e;
+  }
+
+  .d-row small {
+    display: block;
+    font-size: 12px;
+    color: #4e5460;
+  }
+
+  .d-row .num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #0b0c0e;
+    white-space: nowrap;
+  }
+
+  .d-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .d-chip {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #e2f3ea;
+    color: #156e40;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .d-card {
+    background: #ffffff;
+    border: 1px solid rgba(11, 12, 14, 0.14);
+    border-radius: 6px;
+    padding: 14px 16px;
+    box-shadow: 0 14px 32px -16px rgba(11, 12, 14, 0.35);
+  }
+
+  .d-note__head {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: #0b0c0e;
+    margin-bottom: 8px;
+  }
+
+  .d-note__line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #2c3038;
+    border-top: 1px solid rgb(0 0 0 / 0.07);
+  }
+
+  .d-note__line i {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: #e2f3ea;
+    color: #156e40;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .d-note__line b {
+    font-weight: 500;
+    color: #0b0c0e;
+  }
+
+  .hero__proof {
+    font-size: var(--t-small, 14px);
+    color: var(--ink);
+    margin: 0;
+  }
+
+  /* Section heads */
+  .sec-head {
+    margin-bottom: 24px;
+  }
+
+  .sec-head--row {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 16px;
   }
 
-  .section-title {
-    margin: 0.4rem 0 0;
-    font-size: 1.5rem;
-    font-weight: 600;
+  .sec-head h2 {
+    margin: 0;
   }
 
-  .section-more {
-    font-size: 0.8125rem;
-    color: var(--ink-secondary);
-    text-decoration: none;
-    transition: color 140ms ease;
+  .sec-lead {
+    margin: 8px 0 0;
+    max-width: 56ch;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
   }
 
-  .section-more:hover {
-    color: var(--accent);
-  }
-
-  .work-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  @media (min-width: 768px) {
-    .work-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .work-card {
-    padding: 1.5rem;
-    text-decoration: none;
+  /* Screen 2: Architecture diagrams */
+  .arch-card {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: 16px;
+    background: transparent;
+    border: 0;
+    padding: 0;
   }
 
-  .work-card-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.75rem;
-    color: var(--ink-muted);
+  .arch-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg, 8px);
+    overflow: hidden;
   }
 
-  .work-num {
-    color: var(--accent);
+  .arch-svg {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  .work-card-title {
+  .arch-body h3 {
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--ink-display);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
   }
 
-  .work-card-summary {
-    margin: 0;
-    font-size: 0.90625rem;
-    color: var(--ink-secondary);
-    line-height: 1.62;
-  }
-
-  .work-card-metrics {
-    margin-top: auto;
-    padding-top: 0.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .oss-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.875rem;
-  }
-
-  @media (min-width: 640px) {
-    .oss-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 960px) {
-    .oss-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .oss-card {
-    padding: 1.25rem;
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .oss-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .oss-name {
-    font-size: 0.90625rem;
-    font-weight: 600;
-    color: var(--ink-display);
-  }
-
-  .oss-tagline {
-    margin: 0;
-    font-size: 0.84375rem;
-    color: var(--ink-secondary);
+  .arch-body p {
+    margin: 8px 0 12px;
+    font-size: 16px;
     line-height: 1.55;
+    color: var(--ink);
   }
 
-  .writing-list {
+  /* Screen 3: Case studies with architectural mini-diagrams */
+  .work-card {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 10px;
+    padding: 18px;
+    text-decoration: none;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg, 8px);
+    color: inherit;
+  }
+
+  .work-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .work-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .work-card__idx {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .work-card h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .work-card__desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+
+  /* Screen 4: Writing + GitHub pulse (6/6 split) */
+  .writing-rows {
+    display: flex;
+    flex-direction: column;
   }
 
   .writing-row {
-    display: block;
-    padding: 1.375rem 1.5rem;
-    text-decoration: none;
-  }
-
-  .writing-row-meta {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--ink-muted);
-    margin-bottom: 0.5rem;
-  }
-
-  .writing-row-title {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--ink-display);
-  }
-
-  .writing-row-desc {
-    margin: 0.45rem 0 0;
-    font-size: 0.90625rem;
-    color: var(--ink-secondary);
-    line-height: 1.62;
-  }
-
-  .home-notes-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  @media (min-width: 768px) {
-    .home-notes-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .home-note-placeholder {
-    grid-column: 1 / -1;
-    padding: 1.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    align-items: baseline;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 140ms ease;
   }
 
-  .home-note-placeholder-text {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--ink-secondary);
-    max-width: 56ch;
+  .writing-row:first-child {
+    border-top: 1px solid var(--border-subtle);
   }
 
-  :global(.home-note-card) {
-    padding: 1.375rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+  .writing-row:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .writing-row:hover .writing-row__title {
+    color: var(--accent);
+  }
+
+  .writing-row__main {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 4px;
+    min-width: 0;
   }
 
-  :global(.home-note-body) {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--ink-primary);
-    line-height: 1.7;
+  .writing-row__title {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+    transition: color 140ms ease;
   }
 
-  :global(.home-note-author) {
-    margin-top: auto;
-    font-size: 0.8125rem;
-    color: var(--ink-muted);
+  .writing-row__desc {
+    font-size: 15px;
+    line-height: 1.48;
+    color: var(--ink);
   }
 
-  :global(.home-note-author strong) {
-    color: var(--ink-display);
-    font-weight: 600;
-  }
-
-  .cta-band {
-    padding: 2rem;
+  .writing-row__meta {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex: none;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .pulse-visual-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pulse-spark {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  /* Screen 5: Open-source tools with terminal previews */
+  .oss-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    text-decoration: none;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg, 8px);
+    color: inherit;
+  }
+
+  .oss-term {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .oss-card__top {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    border-inline-start: 2px solid var(--accent);
+    gap: 10px;
   }
 
-  .cta-copy {
+  .oss-card h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .oss-card p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  /* Screen 6: Liquid-type statement section + tenets */
+  .statement-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 960px;
+    margin-bottom: 32px;
+  }
+
+  .statement-title {
+    margin: 0;
+    font-size: clamp(40px, 5.8vw, 80px);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    font-weight: var(--display-weight, 500);
+    color: var(--ink);
+  }
+
+  .statement-copy {
+    margin: 0;
     max-width: 56ch;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--ink);
   }
 
-  .cta-title {
-    margin: 0.5rem 0 0;
-    font-size: 1.375rem;
-    font-weight: 600;
+  .tenets-grid {
+    margin-bottom: 24px;
   }
 
-  .cta-desc {
-    margin: 0.6rem 0 0;
-    font-size: 0.9375rem;
-    color: var(--ink-secondary);
+  .tenet-card {
+    padding: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg, 8px);
   }
 
-  .cta-actions {
+  .tenet-card h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .tenet-card p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .statement-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-</style>
-
-<script>
-  interface PublicPeerNote {
-    authorName: string;
-    role: string;
-    company: string;
-    lang: 'en' | 'fa';
-    body: string;
+    gap: 24px;
   }
 
-  async function hydrateHomeNotes() {
-    const container = document.querySelector<HTMLElement>('[data-home-notes]');
-    if (!container) return;
-    try {
-      const res = await fetch('/api/notes', { headers: { accept: 'application/json' } });
-      if (!res.ok) return;
-      const payload = (await res.json()) as { ok: boolean; data?: PublicPeerNote[] };
-      const notes = payload.ok && Array.isArray(payload.data) ? payload.data.slice(0, 2) : [];
-      if (notes.length === 0) return;
+  @media (max-width: 1023px) {
+    .hero__art > .ly-piece--main {
+      left: 20px;
+      top: 20px;
+    }
 
-      container.innerHTML = '';
-      notes.forEach((n) => {
-        const card = document.createElement('article');
-        card.className = 'home-note-card';
-        if (n.lang === 'fa') {
-          card.dir = 'rtl';
-          card.lang = 'fa';
-        }
-        const body = document.createElement('p');
-        body.className = 'home-note-body';
-        body.textContent = n.body;
+    .hero__art > .ly-piece--note {
+      left: 16px;
+      bottom: 16px;
+      width: 260px;
+    }
 
-        const author = document.createElement('div');
-        author.className = 'home-note-author';
-        const strong = document.createElement('strong');
-        strong.textContent = n.authorName;
-        author.append(strong, ` · ${n.role}, ${n.company}`);
-
-        card.append(body, author);
-        container.appendChild(card);
-      });
-    } catch {
-      // Keep graceful static invitation placeholder
+    .arch-card,
+    .work-card,
+    .writing-split > *,
+    .oss-card,
+    .tenet-card {
+      grid-column: 1 / -1;
     }
   }
 
-  hydrateHomeNotes();
-</script>
+  @media (max-width: 639px) {
+    .hero__art > .ly-piece--main {
+      left: 12px;
+      top: 12px;
+      right: 12px;
+    }
+
+    .d-win {
+      border-radius: 6px;
+    }
+
+    .d-win__body {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .d-side {
+      display: none;
+    }
+
+    .d-row {
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+    }
+
+    .d-row .num {
+      display: none;
+    }
+
+    .d-row:nth-of-type(n + 3) {
+      display: none;
+    }
+
+    .writing-row {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .writing-row__meta {
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .statement-title {
+      font-size: 36px;
+    }
+
+    /* Keep visuals visible at 390px while fitting strictly inside --hm: 2 */
+    .work-card {
+      padding: 14px;
+      gap: 6px;
+    }
+
+    .work-card:nth-of-type(n + 4) {
+      display: none;
+    }
+
+    .oss-card {
+      padding: 12px;
+      gap: 6px;
+    }
+
+    .oss-card:nth-of-type(n + 5) {
+      display: none;
+    }
+  }
+</style>

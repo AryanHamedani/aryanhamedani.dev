@@ -14,21 +14,19 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const isRtl = post.data.lang === 'fa';
 ---
 
 <BaseLayout
   title={post.data.title}
   description={post.data.description}
   ogType="article"
-  lang={post.data.lang}
 >
   <article class="container-editorial post-shell">
     <div class="container-reading">
       <a href="/writing" class="back-link font-mono-meta">← All Writing</a>
 
-      <header class="post-header" dir={isRtl ? 'rtl' : 'ltr'} lang={post.data.lang}>
-        <div class="post-meta-row font-mono-meta" dir="ltr">
+      <header class="post-header">
+        <div class="post-meta-row font-mono-meta">
           <time datetime={post.data.pubDate.toISOString()}>
             {formatDate(post.data.pubDate, 'en')}
           </time>
@@ -39,15 +37,14 @@ const isRtl = post.data.lang === 'fa';
             </>
           )}
           <span aria-hidden="true">·</span>
-          <span>{estimateReadingTime(post.body, post.data.lang)}</span>
-          <span class="tag">{post.data.lang.toUpperCase()}</span>
+          <span>{estimateReadingTime(post.body, 'en')}</span>
         </div>
 
         <h1 class="post-title">{post.data.title}</h1>
         <p class="post-description">{post.data.description}</p>
 
         {post.data.tags.length > 0 && (
-          <div class="post-tags" dir="ltr">
+          <div class="post-tags">
             {post.data.tags.map((tag) => (
               <span class="tag">#{tag}</span>
             ))}
@@ -55,11 +52,11 @@ const isRtl = post.data.lang === 'fa';
         )}
       </header>
 
-      <div class="editorial-prose" dir={isRtl ? 'rtl' : 'ltr'} lang={post.data.lang}>
+      <div class="editorial-prose">
         <Content />
       </div>
 
-      <CommentsSection slug={post.id} defaultLang={post.data.lang} />
+      <CommentsSection slug={post.id} />
     </div>
   </article>
 </BaseLayout>

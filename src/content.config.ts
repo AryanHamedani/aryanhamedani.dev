@@ -47,4 +47,19 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { work, writing, projects };
+const books = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/books' }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string(),
+    category: z.string().default('Engineering'),
+    yearRead: z.number().int().optional(),
+    rating: z.number().min(1).max(5).optional(),
+    verdict: z.string().optional(),
+    status: z.enum(['read', 'reading']).default('read'),
+    order: z.number().int().default(100),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { work, writing, projects, books };

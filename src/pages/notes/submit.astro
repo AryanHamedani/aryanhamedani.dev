@@ -5,7 +5,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
 
 <BaseLayout
   title="Submit a Peer Note"
-  description="Share a note about working with Aryan Hamedani. Supports invite links as well as open submissions in English or Persian."
+  description="Share a note about working with Aryan Hamedani. Supports invite links as well as open submissions."
 >
   <div class="container-editorial page-shell">
     <div class="container-reading">
@@ -85,14 +85,6 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
               placeholder="e.g. Reported directly to Aryan (2024–2025)"
             />
           </div>
-        </div>
-
-        <div class="form-row-lang">
-          <label class="field-label" for="note-lang">Language</label>
-          <select id="note-lang" name="lang" class="field-select">
-            <option value="en">English (LTR)</option>
-            <option value="fa">فارسی (RTL)</option>
-          </select>
         </div>
 
         <div>
@@ -228,15 +220,6 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
     inviteBanner?.removeAttribute('hidden');
   }
 
-  const langSelect = document.getElementById('note-lang') as HTMLSelectElement | null;
-  const bodyEl = document.getElementById('note-body') as HTMLTextAreaElement | null;
-
-  langSelect?.addEventListener('change', () => {
-    if (bodyEl) {
-      bodyEl.dir = langSelect.value === 'fa' ? 'rtl' : 'ltr';
-    }
-  });
-
   const form = document.getElementById('note-submit-form') as HTMLFormElement | null;
   const submitBtn = document.getElementById('note-submit-btn') as HTMLButtonElement | null;
   const statusEl = document.getElementById('note-form-status');
@@ -251,7 +234,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
       role: String(fd.get('role') ?? '').trim(),
       company: String(fd.get('company') ?? '').trim(),
       relationship: String(fd.get('relationship') ?? '').trim(),
-      lang: (String(fd.get('lang') ?? 'en') === 'fa' ? 'fa' : 'en') as 'en' | 'fa',
+      lang: 'en' as const,
       body: String(fd.get('body') ?? '').trim(),
       inviteToken: String(fd.get('inviteToken') ?? '').trim() || undefined,
       turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),

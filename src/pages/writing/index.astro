@@ -6,13 +6,11 @@ import { estimateReadingTime, formatDate } from '../../lib/format';
 const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
 );
-
-const hasFa = posts.some((p) => p.data.lang === 'fa');
 ---
 
 <BaseLayout
   title="Writing"
-  description="Technical essays and field notes on backend architecture, databases, reliability, and engineering management — in English and Persian."
+  description="Technical essays and field notes on backend architecture, databases, reliability, and engineering management."
 >
   <div class="container-editorial page-shell">
     <header class="page-header">
@@ -21,27 +19,13 @@ const hasFa = posts.some((p) => p.data.lang === 'fa');
           <span class="eyebrow">Essays &amp; Field Notes</span>
           <h1 class="page-title">Writing</h1>
         </div>
-        <a href="/rss.xml" class="btn btn-secondary font-mono-meta" style="font-size: 0.75rem;">
+        <a href="/rss.xml" class="btn btn-secondary font-mono-meta" style="font-size: 0.8125rem;">
           RSS Feed ↗
         </a>
       </div>
       <p class="page-lead">
         Long-form notes on backend systems, migrations, engineering teams, and practical craft.
       </p>
-
-      {hasFa && (
-        <div class="lang-filter" role="tablist" aria-label="Filter posts by language">
-          <button type="button" class="filter-pill is-active" data-lang-filter="all" role="tab" aria-selected="true">
-            All ({posts.length})
-          </button>
-          <button type="button" class="filter-pill" data-lang-filter="en" role="tab" aria-selected="false">
-            English ({posts.filter((p) => p.data.lang === 'en').length})
-          </button>
-          <button type="button" class="filter-pill" data-lang-filter="fa" role="tab" aria-selected="false">
-            فارسی ({posts.filter((p) => p.data.lang === 'fa').length})
-          </button>
-        </div>
-      )}
     </header>
 
     <div class="posts-list" data-posts-list>
@@ -49,38 +33,28 @@ const hasFa = posts.some((p) => p.data.lang === 'fa');
         posts.length === 0 ? (
           <div class="surface-well empty-state">Essays are being prepared. Check back shortly.</div>
         ) : (
-          posts.map((post) => {
-            const isRtl = post.data.lang === 'fa';
-            return (
-              <a
-                href={`/writing/${post.id}`}
-                class="surface-card surface-card-interactive post-row"
-                data-post-lang={post.data.lang}
-                dir={isRtl ? 'rtl' : 'ltr'}
-                lang={post.data.lang}
-              >
-                <div class="post-meta font-mono-meta" dir="ltr">
-                  <time datetime={post.data.pubDate.toISOString()}>
-                    {formatDate(post.data.pubDate, 'en')}
-                  </time>
-                  <span aria-hidden="true">·</span>
-                  <span>{estimateReadingTime(post.body, post.data.lang)}</span>
-                  <span class="tag">{post.data.lang.toUpperCase()}</span>
+          posts.map((post) => (
+            <a href={`/writing/${post.id}`} class="surface-card surface-card-interactive post-row">
+              <div class="post-meta font-mono-meta">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate, 'en')}
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>{estimateReadingTime(post.body, 'en')}</span>
+              </div>
+
+              <h2 class="post-title">{post.data.title}</h2>
+              <p class="post-desc">{post.data.description}</p>
+
+              {post.data.tags.length > 0 && (
+                <div class="post-tags">
+                  {post.data.tags.map((tag) => (
+                    <span class="tag">#{tag}</span>
+                  ))}
                 </div>
-
-                <h2 class="post-title">{post.data.title}</h2>
-                <p class="post-desc">{post.data.description}</p>
-
-                {post.data.tags.length > 0 && (
-                  <div class="post-tags" dir="ltr">
-                    {post.data.tags.map((tag) => (
-                      <span class="tag">#{tag}</span>
-                    ))}
-                  </div>
-                )}
-              </a>
-            );
-          })
+              )}
+            </a>
+          ))
         )
       }
     </div>
