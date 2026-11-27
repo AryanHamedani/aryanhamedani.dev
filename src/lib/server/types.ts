@@ -135,4 +135,5 @@ export interface AppEnv {
   ADMIN_TOKEN?: string;
   GITHUB_USERNAME?: string;
   GITHUB_TOKEN?: string;
+  PUBLIC_ORIGIN?: string;
 }

@@ -10,8 +10,8 @@
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:migrate:local": "wrangler d1 migrations apply aryanhamedani-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply aryanhamedani-db --remote"
+    "db:migrate:local": "wrangler d1 migrations apply aryanhamedani-dev --local",
+    "db:migrate:remote": "wrangler d1 migrations apply aryanhamedani-dev --remote"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

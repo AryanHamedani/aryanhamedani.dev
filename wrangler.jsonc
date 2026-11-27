@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aryanhamedani-dev",
   "main": "@astrojs/cloudflare/entrypoints/server",
+  "workers_dev": true,
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
@@ -14,15 +15,15 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "aryanhamedani-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "aryanhamedani-dev",
+      "database_id": "d065f046-4924-4333-b805-eba04414281e",
       "migrations_dir": "migrations"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "PULSE_CACHE",
-      "id": "00000000000000000000000000000000"
+      "id": "ca4e8faf493e474e8b87c78a6a5ebb44"
     }
   ],
   // Non-secret runtime variables. Store secrets via `wrangler secret put` or local `.dev.vars`:
@@ -30,6 +31,7 @@
   // TELEGRAM_WEBHOOK_SECRET, ADMIN_TOKEN, GITHUB_TOKEN (optional)
   "vars": {
     "GITHUB_USERNAME": "AryanHamedani",
-    "TURNSTILE_SITE_KEY": ""
+    "PUBLIC_ORIGIN": "https://aryanhamedani.dev",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGWMV_X5yCZouDvk"
   }
 }
