@@ -1,18 +1,579 @@
 ---
-import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GitHubPulse from '../components/GitHubPulse.astro';
+import { profile } from '../data/profile';
+import { estimateReadingTime, formatDate } from '../lib/format';
+
+const [workEntries, projectEntries, writingEntries] = await Promise.all([
+  getCollection('work', ({ data }) => !data.draft),
+  getCollection('projects'),
+  getCollection('writing', ({ data }) => !data.draft),
+]);
+
+const featuredWork = workEntries
+  .sort((a, b) => a.data.order - b.data.order)
+  .filter((w) => w.data.featured)
+  .slice(0, 4);
+
+const featuredProjects = projectEntries
+  .sort((a, b) => a.data.order - b.data.order)
+  .filter((p) => p.data.featured)
+  .slice(0, 6);
+
+const latestWriting = writingEntries
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+  .slice(0, 4);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aryan Hamedani</title>
-  </head>
-  <body>
-    <main>
-      <h1>aryanhamedani.dev</h1>
-      <p>Platform scaffold ready. Frontend UI pending.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout title="Aryan Hamedani" description={profile.subheadline}>
+  <div class="container-editorial home-stack">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-meta font-mono-meta">
+        <span>{profile.role}</span>
+        <span aria-hidden="true">·</span>
+        <span>{profile.location}</span>
+      </div>
+
+      <h1 id="hero-heading" class="hero-title">{profile.headline}</h1>
+      <p class="hero-lead">{profile.subheadline}</p>
+
+      <div class="hero-actions">
+        <a href="/work" class="btn btn-primary">Read Case Studies</a>
+        <a href="/contact" class="btn btn-secondary">Get in Touch</a>
+        <a href={profile.resumePath} class="btn btn-ghost font-mono-meta" style="font-size: 0.8125rem;">
+          Resume PDF ↗
+        </a>
+      </div>
+
+      <div class="hero-strip">
+        <div class="hero-stat">
+          <span class="hero-stat-label font-mono-meta">Focus</span>
+          <span class="hero-stat-val">Python · Django · Go · PostgreSQL · Kafka · K8s</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-label font-mono-meta">Status</span>
+          <span class="hero-stat-val">{profile.availability}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Engineering Pulse -->
+    <GitHubPulse />
+
+    <!-- Featured Case Studies -->
+    <section class="home-section" aria-labelledby="work-heading">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Selected Work</span>
+          <h2 id="work-heading" class="section-title">Production Case Studies</h2>
+        </div>
+        <a href="/work" class="section-more font-mono-meta">All work →</a>
+      </div>
+
+      <div class="work-grid">
+        {
+          featuredWork.map((entry, idx) => (
+            <a href={`/work/${entry.id}`} class="surface-card surface-card-interactive work-card">
+              <div class="work-card-head font-mono-meta">
+                <span class="work-num">0{idx + 1}</span>
+                <span>{entry.data.company}</span>
+              </div>
+              <h3 class="work-card-title">{entry.data.title}</h3>
+              <p class="work-card-summary">{entry.data.summary}</p>
+              {entry.data.metrics.length > 0 && (
+                <div class="work-card-metrics">
+                  {entry.data.metrics.slice(0, 2).map((m) => (
+                    <span class="tag tag-accent">{m}</span>
+                  ))}
+                </div>
+              )}
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Open-Source Lab Shelf -->
+    <section class="home-section" aria-labelledby="projects-heading">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Open-Source Lab</span>
+          <h2 id="projects-heading" class="section-title">Selected Tooling &amp; Craft</h2>
+        </div>
+        <a href="/projects" class="section-more font-mono-meta">Full catalog →</a>
+      </div>
+
+      <div class="oss-grid">
+        {
+          featuredProjects.map((project) => (
+            <a
+              href={project.data.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="surface-card surface-card-interactive oss-card"
+            >
+              <div class="oss-card-top">
+                <span class="oss-name font-mono-meta">{project.data.name}</span>
+                <span class="tag">{project.data.language}</span>
+              </div>
+              <p class="oss-tagline">{project.data.tagline}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Latest Writing -->
+    <section class="home-section" aria-labelledby="writing-heading">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Writing</span>
+          <h2 id="writing-heading" class="section-title">Recent Essays &amp; Notes</h2>
+        </div>
+        <a href="/writing" class="section-more font-mono-meta">All writing →</a>
+      </div>
+
+      <div class="writing-list">
+        {
+          latestWriting.map((post) => {
+            const isRtl = post.data.lang === 'fa';
+            return (
+              <a
+                href={`/writing/${post.id}`}
+                class="surface-card surface-card-interactive writing-row"
+                dir={isRtl ? 'rtl' : 'ltr'}
+                lang={post.data.lang}
+              >
+                <div class="writing-row-meta font-mono-meta" dir="ltr">
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {formatDate(post.data.pubDate, 'en')}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>{estimateReadingTime(post.body, post.data.lang)}</span>
+                  <span class="tag">{post.data.lang.toUpperCase()}</span>
+                </div>
+                <h3 class="writing-row-title">{post.data.title}</h3>
+                <p class="writing-row-desc">{post.data.description}</p>
+              </a>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Selected Peer Notes -->
+    <section class="home-section" aria-labelledby="notes-heading">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Peer Notes</span>
+          <h2 id="notes-heading" class="section-title">Working With Aryan</h2>
+        </div>
+        <a href="/notes" class="section-more font-mono-meta">All notes →</a>
+      </div>
+
+      <div class="home-notes-grid" data-home-notes>
+        <div class="surface-well home-note-placeholder">
+          <p class="home-note-placeholder-text">
+            Colleagues and teammates can leave candid notes about shipping, debugging, and working together.
+          </p>
+          <a href="/notes/submit" class="btn btn-secondary">Write a Peer Note</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact CTA -->
+    <section class="surface-card cta-band" aria-labelledby="cta-heading">
+      <div class="cta-copy">
+        <span class="eyebrow">Start a Conversation</span>
+        <h2 id="cta-heading" class="cta-title">Hiring, architecture consulting, or just saying hi.</h2>
+        <p class="cta-desc">
+          Reach out directly for senior backend / technical management roles, system design reviews,
+          or to ask a question on the public AMA board.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a href="/contact" class="btn btn-primary">Contact Me</a>
+        <a href="/ask" class="btn btn-secondary">Ask / AMA</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .home-stack {
+    padding-top: 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5rem;
+  }
+
+  .hero {
+    max-width: 780px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .hero-title {
+    margin: 1rem 0 0;
+    font-size: clamp(2.125rem, 5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-lead {
+    margin: 1.25rem 0 0;
+    font-size: 1.09375rem;
+    color: var(--ink-secondary);
+    line-height: 1.72;
+    max-width: 62ch;
+  }
+
+  .hero-actions {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-strip {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .hero-strip {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .hero-stat-label {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .hero-stat-val {
+    font-size: 0.875rem;
+    color: var(--ink-primary);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    margin: 0.4rem 0 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .section-more {
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    transition: color 140ms ease;
+  }
+
+  .section-more:hover {
+    color: var(--accent);
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .work-card {
+    padding: 1.5rem;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .work-card-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .work-num {
+    color: var(--accent);
+  }
+
+  .work-card-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ink-display);
+  }
+
+  .work-card-summary {
+    margin: 0;
+    font-size: 0.90625rem;
+    color: var(--ink-secondary);
+    line-height: 1.62;
+  }
+
+  .work-card-metrics {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .oss-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .oss-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .oss-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .oss-card {
+    padding: 1.25rem;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .oss-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .oss-name {
+    font-size: 0.90625rem;
+    font-weight: 600;
+    color: var(--ink-display);
+  }
+
+  .oss-tagline {
+    margin: 0;
+    font-size: 0.84375rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+
+  .writing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .writing-row {
+    display: block;
+    padding: 1.375rem 1.5rem;
+    text-decoration: none;
+  }
+
+  .writing-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .writing-row-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ink-display);
+  }
+
+  .writing-row-desc {
+    margin: 0.45rem 0 0;
+    font-size: 0.90625rem;
+    color: var(--ink-secondary);
+    line-height: 1.62;
+  }
+
+  .home-notes-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .home-notes-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .home-note-placeholder {
+    grid-column: 1 / -1;
+    padding: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .home-note-placeholder-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-secondary);
+    max-width: 56ch;
+  }
+
+  :global(.home-note-card) {
+    padding: 1.375rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  :global(.home-note-body) {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-primary);
+    line-height: 1.7;
+  }
+
+  :global(.home-note-author) {
+    margin-top: auto;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.home-note-author strong) {
+    color: var(--ink-display);
+    font-weight: 600;
+  }
+
+  .cta-band {
+    padding: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-inline-start: 2px solid var(--accent);
+  }
+
+  .cta-copy {
+    max-width: 56ch;
+  }
+
+  .cta-title {
+    margin: 0.5rem 0 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  .cta-desc {
+    margin: 0.6rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--ink-secondary);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>
+
+<script>
+  interface PublicPeerNote {
+    authorName: string;
+    role: string;
+    company: string;
+    lang: 'en' | 'fa';
+    body: string;
+  }
+
+  async function hydrateHomeNotes() {
+    const container = document.querySelector<HTMLElement>('[data-home-notes]');
+    if (!container) return;
+    try {
+      const res = await fetch('/api/notes', { headers: { accept: 'application/json' } });
+      if (!res.ok) return;
+      const payload = (await res.json()) as { ok: boolean; data?: PublicPeerNote[] };
+      const notes = payload.ok && Array.isArray(payload.data) ? payload.data.slice(0, 2) : [];
+      if (notes.length === 0) return;
+
+      container.innerHTML = '';
+      notes.forEach((n) => {
+        const card = document.createElement('article');
+        card.className = 'home-note-card';
+        if (n.lang === 'fa') {
+          card.dir = 'rtl';
+          card.lang = 'fa';
+        }
+        const body = document.createElement('p');
+        body.className = 'home-note-body';
+        body.textContent = n.body;
+
+        const author = document.createElement('div');
+        author.className = 'home-note-author';
+        const strong = document.createElement('strong');
+        strong.textContent = n.authorName;
+        author.append(strong, ` · ${n.role}, ${n.company}`);
+
+        card.append(body, author);
+        container.appendChild(card);
+      });
+    } catch {
+      // Keep graceful static invitation placeholder
+    }
+  }
+
+  hydrateHomeNotes();
+</script>

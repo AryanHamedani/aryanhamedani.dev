@@ -1,0 +1,138 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container-editorial footer-inner">
+    <div class="footer-brand">
+      <div class="footer-title">
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span>Aryan Hamedani</span>
+      </div>
+      <p class="footer-note">
+        Backend systems &amp; technical management in Tehran. Built with Astro, Cloudflare Workers, and D1.
+      </p>
+    </div>
+
+    <div class="footer-columns">
+      <div class="footer-col">
+        <span class="footer-heading">Site</span>
+        <a href="/work">Work</a>
+        <a href="/projects">Projects</a>
+        <a href="/writing">Writing</a>
+        <a href="/now">Now</a>
+      </div>
+
+      <div class="footer-col">
+        <span class="footer-heading">Engage</span>
+        <a href="/notes">Peer Notes</a>
+        <a href="/ask">Ask / AMA</a>
+        <a href="/contact">Contact</a>
+        <a href="/rss.xml">RSS Feed</a>
+      </div>
+
+      <div class="footer-col">
+        <span class="footer-heading">Elsewhere</span>
+        <a href="https://github.com/AryanHamedani" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/aryan-hamedani/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:aryn.hmd@gmail.com">Email</a>
+        <a href="/assets/Aryan-Hamedani-Resume.pdf">Resume PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-editorial footer-bottom">
+    <span class="font-mono-meta">© {year} Aryan Hamedani</span>
+    <span class="font-mono-meta">Press ⌘K anywhere to navigate</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-sunken);
+  }
+
+  .footer-inner {
+    padding-block: 3rem 2.25rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-inner {
+      grid-template-columns: 1.35fr 1.65fr;
+      gap: 3rem;
+    }
+  }
+
+  .footer-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--ink-display);
+    font-size: 0.9375rem;
+  }
+
+  .footer-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--accent);
+  }
+
+  .footer-note {
+    margin: 0.75rem 0 0;
+    max-width: 34ch;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  .footer-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .footer-heading {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-col a {
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    transition: color 140ms ease;
+    width: fit-content;
+  }
+
+  .footer-col a:hover {
+    color: var(--ink-display);
+  }
+
+  .footer-bottom {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+</style>

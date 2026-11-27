@@ -1,0 +1,384 @@
+---
+// Live Engineering Pulse — client-hydrated from /api/pulse
+---
+
+<section class="pulse-panel surface-card" aria-labelledby="pulse-heading" data-github-pulse>
+  <div class="pulse-header">
+    <div>
+      <span class="eyebrow">Live Engineering Pulse</span>
+      <h2 id="pulse-heading" class="pulse-title">GitHub Activity</h2>
+    </div>
+    <div class="pulse-status font-mono-meta" data-pulse-status>
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>Syncing…</span>
+    </div>
+  </div>
+
+  <div class="pulse-grid" data-pulse-body>
+    <div class="pulse-col">
+      <div class="pulse-col-label font-mono-meta">Active Repositories</div>
+      <div class="pulse-skeleton-list" aria-hidden="true">
+        <div class="skeleton" style="height: 3.5rem;"></div>
+        <div class="skeleton" style="height: 3.5rem;"></div>
+        <div class="skeleton" style="height: 3.5rem;"></div>
+      </div>
+    </div>
+    <div class="pulse-col">
+      <div class="pulse-col-label font-mono-meta">Recent Public Events</div>
+      <div class="pulse-skeleton-list" aria-hidden="true">
+        <div class="skeleton" style="height: 2.25rem;"></div>
+        <div class="skeleton" style="height: 2.25rem;"></div>
+        <div class="skeleton" style="height: 2.25rem;"></div>
+        <div class="skeleton" style="height: 2.25rem;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pulse-panel {
+    padding: 1.5rem;
+  }
+
+  .pulse-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .pulse-title {
+    margin: 0.35rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .pulse-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--ok);
+  }
+
+  .pulse-dot-stale {
+    background-color: var(--warn);
+  }
+
+  .pulse-grid {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .pulse-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+    }
+  }
+
+  .pulse-col-label {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .pulse-skeleton-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  :global(.pulse-repo-list) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  :global(.pulse-repo-card) {
+    display: block;
+    padding: 0.75rem 0.875rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  :global(.pulse-repo-card:hover) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-elevated);
+  }
+
+  :global(.pulse-repo-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  :global(.pulse-repo-name) {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-display);
+  }
+
+  :global(.pulse-repo-meta) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    display: inline-flex;
+    gap: 0.625rem;
+  }
+
+  :global(.pulse-repo-desc) {
+    margin: 0.35rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+  }
+
+  :global(.pulse-event-list) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  :global(.pulse-event-item) {
+    padding: 0.55rem 0.75rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  :global(.pulse-event-summary) {
+    font-size: 0.8125rem;
+    color: var(--ink-primary);
+    line-height: 1.45;
+  }
+
+  :global(.pulse-event-time) {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.pulse-fallback) {
+    padding: 1rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  :global(.pulse-fallback a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
+
+<script>
+  interface PulseRepo {
+    name: string;
+    fullName: string;
+    description: string | null;
+    url: string;
+    language: string | null;
+    stars: number;
+    forks: number;
+    pushedAt: string;
+  }
+
+  interface PulseEvent {
+    id: string;
+    type: string;
+    repo: string;
+    createdAt: string;
+    summary: string;
+  }
+
+  interface PulsePayload {
+    ok: boolean;
+    data?: {
+      username: string;
+      repos: PulseRepo[];
+      recentEvents: PulseEvent[];
+      fetchedAt: string;
+      stale: boolean;
+      source: string;
+    };
+  }
+
+  function timeAgo(iso: string): string {
+    const ms = Date.now() - new Date(iso).getTime();
+    if (Number.isNaN(ms) || ms < 0) return '';
+    const mins = Math.floor(ms / 60000);
+    if (mins < 60) return `${Math.max(1, mins)}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return `${days}d ago`;
+    return new Date(iso).toISOString().slice(0, 10);
+  }
+
+  async function hydratePulse() {
+    const root = document.querySelector<HTMLElement>('[data-github-pulse]');
+    if (!root) return;
+    const statusEl = root.querySelector<HTMLElement>('[data-pulse-status]');
+    const bodyEl = root.querySelector<HTMLElement>('[data-pulse-body]');
+    if (!statusEl || !bodyEl) return;
+
+    try {
+      const res = await fetch('/api/pulse', { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = (await res.json()) as PulsePayload;
+      if (!payload.ok || !payload.data) throw new Error('Invalid payload');
+
+      const { username, repos, recentEvents, stale, source } = payload.data;
+
+      const dotClass = stale || source === 'fallback' ? 'pulse-dot pulse-dot-stale' : 'pulse-dot';
+      const label =
+        source === 'fallback'
+          ? 'GitHub offline · cached fallback'
+          : stale
+            ? `@${username} · stale cache`
+            : `@${username} · ${source}`;
+
+      statusEl.innerHTML = '';
+      const dot = document.createElement('span');
+      dot.className = dotClass;
+      dot.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.textContent = label;
+      statusEl.append(dot, text);
+
+      if (repos.length === 0 && recentEvents.length === 0) {
+        bodyEl.innerHTML = '';
+        const fb = document.createElement('div');
+        fb.className = 'pulse-fallback';
+        fb.style.gridColumn = '1 / -1';
+        fb.innerHTML =
+          'Live GitHub activity is temporarily unavailable. Browse repositories directly on <a href="https://github.com/AryanHamedani" target="_blank" rel="noopener noreferrer">github.com/AryanHamedani</a> or inspect the curated <a href="/projects">Open-Source Lab</a>.';
+        bodyEl.appendChild(fb);
+        return;
+      }
+
+      bodyEl.innerHTML = '';
+
+      // Repos column
+      const reposCol = document.createElement('div');
+      reposCol.className = 'pulse-col';
+      const reposLabel = document.createElement('div');
+      reposLabel.className = 'pulse-col-label font-mono-meta';
+      reposLabel.textContent = 'Recently Pushed Repositories';
+      const repoList = document.createElement('div');
+      repoList.className = 'pulse-repo-list';
+
+      repos.slice(0, 4).forEach((repo) => {
+        const a = document.createElement('a');
+        a.className = 'pulse-repo-card';
+        a.href = repo.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+
+        const top = document.createElement('div');
+        top.className = 'pulse-repo-top';
+
+        const name = document.createElement('span');
+        name.className = 'pulse-repo-name';
+        name.textContent = repo.name;
+
+        const meta = document.createElement('span');
+        meta.className = 'pulse-repo-meta';
+        const parts: string[] = [];
+        if (repo.language) parts.push(repo.language);
+        if (repo.stars > 0) parts.push(`★ ${repo.stars}`);
+        parts.push(timeAgo(repo.pushedAt));
+        meta.textContent = parts.join(' · ');
+
+        top.append(name, meta);
+        a.appendChild(top);
+
+        if (repo.description) {
+          const desc = document.createElement('p');
+          desc.className = 'pulse-repo-desc';
+          desc.textContent = repo.description;
+          a.appendChild(desc);
+        }
+
+        repoList.appendChild(a);
+      });
+
+      reposCol.append(reposLabel, repoList);
+
+      // Events column
+      const eventsCol = document.createElement('div');
+      eventsCol.className = 'pulse-col';
+      const eventsLabel = document.createElement('div');
+      eventsLabel.className = 'pulse-col-label font-mono-meta';
+      eventsLabel.textContent = 'Recent Public Events';
+      const eventList = document.createElement('ul');
+      eventList.className = 'pulse-event-list';
+
+      recentEvents.slice(0, 5).forEach((ev) => {
+        const li = document.createElement('li');
+        li.className = 'pulse-event-item';
+
+        const summary = document.createElement('span');
+        summary.className = 'pulse-event-summary';
+        summary.textContent = ev.summary;
+
+        const time = document.createElement('span');
+        time.className = 'pulse-event-time';
+        time.textContent = timeAgo(ev.createdAt);
+
+        li.append(summary, time);
+        eventList.appendChild(li);
+      });
+
+      eventsCol.append(eventsLabel, eventList);
+      bodyEl.append(reposCol, eventsCol);
+    } catch {
+      statusEl.innerHTML = '';
+      const dot = document.createElement('span');
+      dot.className = 'pulse-dot pulse-dot-stale';
+      dot.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.textContent = 'Fallback mode';
+      statusEl.append(dot, text);
+
+      bodyEl.innerHTML = '';
+      const fb = document.createElement('div');
+      fb.className = 'pulse-fallback';
+      fb.style.gridColumn = '1 / -1';
+      fb.innerHTML =
+        'Live GitHub telemetry is unavailable in this environment. Explore selected repositories in the <a href="/projects">Open-Source Lab</a> or visit <a href="https://github.com/AryanHamedani" target="_blank" rel="noopener noreferrer">github.com/AryanHamedani</a>.';
+      bodyEl.appendChild(fb);
+    }
+  }
+
+  hydratePulse();
+</script>

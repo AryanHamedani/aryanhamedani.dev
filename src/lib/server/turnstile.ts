@@ -36,7 +36,7 @@ export async function verifyTurnstile(
   const body = new URLSearchParams();
   body.set('secret', secret);
   body.set('response', trimmedToken);
-  if (remoteIp) {
+  if (remoteIp && remoteIp !== 'unknown') {
     body.set('remoteip', remoteIp);
   }
 

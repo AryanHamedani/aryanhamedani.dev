@@ -1,0 +1,15 @@
+---
+name: "sidetunnel"
+tagline: "Run a second OpenVPN tunnel inside a container as a local HTTP CONNECT and SOCKS5 proxy with a kill switch."
+repoUrl: "https://github.com/AryanHamedani/sidetunnel"
+language: "Python"
+category: "infra"
+highlights:
+  - "Isolated container network namespace leaves host routes, DNS, and primary VPN untouched"
+  - "Built-in kill switch prevents traffic leaks if the secondary tunnel drops"
+  - "Read-only container with ALLOWED_HOSTS allowlist and health status CLI"
+featured: true
+order: 3
+---
+
+Built for engineers who need to reach a corporate or cluster-private network over OpenVPN without tearing down their primary workstation VPN or mutating host routing tables.

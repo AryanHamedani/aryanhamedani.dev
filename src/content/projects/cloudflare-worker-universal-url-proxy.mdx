@@ -1,0 +1,15 @@
+---
+name: "cloudflare-worker-universal-url-proxy"
+tagline: "Universal per-request HTTP proxy on Cloudflare Workers with CORS and SSRF guardrails."
+repoUrl: "https://github.com/AryanHamedani/cloudflare-worker-universal-url-proxy"
+language: "JavaScript"
+category: "infra"
+highlights:
+  - "Supports ?url=, /proxy/<base64url>, and path-form routing"
+  - "Forwards HTTP method, headers, and request body"
+  - "Blocks private and internal IP ranges to prevent SSRF"
+featured: false
+order: 10
+---
+
+A compact Cloudflare Worker proxy for forwarding cross-origin HTTP requests cleanly while enforcing explicit private-network egress guardrails.

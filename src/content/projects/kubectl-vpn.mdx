@@ -1,0 +1,15 @@
+---
+name: "kubectl-vpn"
+tagline: "Route kubectl for a protected cluster through an on-demand isolated OpenVPN container without changing host networking."
+repoUrl: "https://github.com/AryanHamedani/kubectl-vpn"
+language: "Python"
+category: "infra"
+highlights:
+  - "Built on sidetunnel so host DNS and primary VPN stay untouched"
+  - "Preserves native host kubectl (local manifests, stdin, port-forward)"
+  - "Configures only proxy-url on the target kubeconfig context"
+featured: false
+order: 4
+---
+
+`kubectl-vpn` wraps `sidetunnel` into a focused Kubernetes workflow: spin up an isolated tunnel only for the protected cluster context while keeping every local tool, manifest path, and port-forward running directly on the host.

@@ -1,0 +1,510 @@
+---
+import { getCollection } from 'astro:content';
+
+const [workEntries, writingEntries, projectEntries] = await Promise.all([
+  getCollection('work', ({ data }) => !data.draft),
+  getCollection('writing', ({ data }) => !data.draft),
+  getCollection('projects'),
+]);
+
+interface CommandItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  group: 'Pages' | 'Case Studies' | 'Writing' | 'Projects' | 'Actions';
+  href?: string;
+  external?: boolean;
+  action?: 'toggle-theme' | 'copy-email';
+  keywords: string;
+}
+
+const items: CommandItem[] = [
+  { id: 'page-home', title: 'Home', subtitle: 'Overview & live engineering pulse', group: 'Pages', href: '/', keywords: 'home index start' },
+  { id: 'page-work', title: 'Work & Case Studies', subtitle: 'Production architecture & systems engineering', group: 'Pages', href: '/work', keywords: 'work case studies architecture dobare idekavan' },
+  { id: 'page-projects', title: 'Open-Source Lab', subtitle: 'Curated open-source projects & tooling', group: 'Pages', href: '/projects', keywords: 'projects oss github repos' },
+  { id: 'page-writing', title: 'Writing', subtitle: 'Technical essays & field notes (EN / FA)', group: 'Pages', href: '/writing', keywords: 'writing blog essays articles persian farsi' },
+  { id: 'page-notes', title: 'Peer Notes', subtitle: 'What colleagues say about working with Aryan', group: 'Pages', href: '/notes', keywords: 'notes testimonials peers colleagues recommendations' },
+  { id: 'page-ask', title: 'Ask / AMA', subtitle: 'Public Q&A, topic suggestions, or anonymous feedback', group: 'Pages', href: '/ask', keywords: 'ask ama questions feedback suggestions' },
+  { id: 'page-about', title: 'About', subtitle: 'Background, timeline & resume', group: 'Pages', href: '/about', keywords: 'about bio career timeline resume' },
+  { id: 'page-now', title: 'Now', subtitle: 'Current focus & what I am working on', group: 'Pages', href: '/now', keywords: 'now current focus' },
+  { id: 'page-contact', title: 'Contact', subtitle: 'Hiring, consulting, or saying hi', group: 'Pages', href: '/contact', keywords: 'contact email hire consulting' },
+  ...workEntries
+    .sort((a, b) => a.data.order - b.data.order)
+    .map((entry) => ({
+      id: `work-${entry.id}`,
+      title: entry.data.title,
+      subtitle: `${entry.data.company} · ${entry.data.period}`,
+      group: 'Case Studies' as const,
+      href: `/work/${entry.id}`,
+      keywords: `${entry.data.title} ${entry.data.summary} ${entry.data.stack.join(' ')}`,
+    })),
+  ...writingEntries
+    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+    .map((entry) => ({
+      id: `writing-${entry.id}`,
+      title: entry.data.title,
+      subtitle: entry.data.lang === 'fa' ? 'FA · Essay' : entry.data.tags.slice(0, 3).join(' · ') || 'Essay',
+      group: 'Writing' as const,
+      href: `/writing/${entry.id}`,
+      keywords: `${entry.data.title} ${entry.data.description} ${entry.data.tags.join(' ')} ${entry.data.lang}`,
+    })),
+  ...projectEntries
+    .sort((a, b) => a.data.order - b.data.order)
+    .map((entry) => ({
+      id: `project-${entry.id}`,
+      title: entry.data.name,
+      subtitle: `${entry.data.language} · ${entry.data.tagline}`,
+      group: 'Projects' as const,
+      href: entry.data.repoUrl,
+      external: true,
+      keywords: `${entry.data.name} ${entry.data.tagline} ${entry.data.language} ${entry.data.category}`,
+    })),
+  {
+    id: 'action-resume',
+    title: 'Download Resume PDF',
+    subtitle: '/assets/Aryan-Hamedani-Resume.pdf',
+    group: 'Actions',
+    href: '/assets/Aryan-Hamedani-Resume.pdf',
+    keywords: 'resume cv pdf download',
+  },
+  {
+    id: 'action-theme',
+    title: 'Toggle Dark / Light Theme',
+    subtitle: 'Switch between 911 Dark and Warm Paper Light',
+    group: 'Actions',
+    action: 'toggle-theme',
+    keywords: 'theme dark light mode appearance',
+  },
+  {
+    id: 'action-email',
+    title: 'Copy Email Address',
+    subtitle: 'aryn.hmd@gmail.com',
+    group: 'Actions',
+    action: 'copy-email',
+    keywords: 'email copy contact aryn.hmd@gmail.com',
+  },
+  {
+    id: 'action-rss',
+    title: 'Open RSS Feed',
+    subtitle: '/rss.xml',
+    group: 'Actions',
+    href: '/rss.xml',
+    keywords: 'rss feed xml subscribe',
+  },
+];
+---
+
+<div
+  id="command-palette-backdrop"
+  class="cmd-backdrop"
+  hidden
+  aria-hidden="true"
+>
+  <div
+    id="command-palette-dialog"
+    class="cmd-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Command palette"
+  >
+    <div class="cmd-search-row">
+      <svg class="cmd-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        id="command-palette-input"
+        type="text"
+        class="cmd-input"
+        placeholder="Search case studies, essays, projects, or actions..."
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search site and commands"
+      />
+      <kbd class="cmd-esc">ESC</kbd>
+    </div>
+
+    <div id="command-palette-results" class="cmd-results" role="listbox" aria-label="Search results">
+    </div>
+
+    <div class="cmd-footer">
+      <span class="font-mono-meta">↑↓ Navigate</span>
+      <span class="font-mono-meta">↵ Select</span>
+      <span class="font-mono-meta" id="command-palette-status"></span>
+    </div>
+  </div>
+</div>
+
+<script id="command-palette-data" type="application/json" set:html={JSON.stringify(items)} />
+
+<style>
+  .cmd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background-color: var(--overlay-bg);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh 1rem 2rem;
+  }
+
+  .cmd-backdrop[hidden] {
+    display: none;
+  }
+
+  .cmd-dialog {
+    width: 100%;
+    max-width: 600px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-elevated);
+    overflow: hidden;
+  }
+
+  .cmd-search-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .cmd-search-icon {
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .cmd-input {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    color: var(--ink-display);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    outline: none;
+  }
+
+  .cmd-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .cmd-esc {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    padding: 0.15rem 0.4rem;
+    color: var(--ink-muted);
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .cmd-results {
+    max-height: min(56vh, 420px);
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  :global(.cmd-group-label) {
+    padding: 0.5rem 0.625rem 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  :global(.cmd-item) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5625rem 0.625rem;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-primary);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  :global(.cmd-item:hover),
+  :global(.cmd-item[aria-selected="true"]) {
+    background-color: var(--bg-trim);
+    border-color: var(--border-default);
+    color: var(--ink-display);
+  }
+
+  :global(.cmd-item[aria-selected="true"]) {
+    border-inline-start: 2px solid var(--accent);
+  }
+
+  :global(.cmd-item-main) {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  :global(.cmd-item-title) {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-display);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.cmd-item-sub) {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.cmd-item-badge) {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.cmd-empty) {
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+
+  .cmd-footer {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--bg-sunken);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  #command-palette-status {
+    margin-inline-start: auto;
+    color: var(--ok);
+  }
+</style>
+
+<script>
+  interface CommandItem {
+    id: string;
+    title: string;
+    subtitle: string;
+    group: string;
+    href?: string;
+    external?: boolean;
+    action?: 'toggle-theme' | 'copy-email';
+    keywords: string;
+  }
+
+  const backdrop = document.getElementById('command-palette-backdrop');
+  const input = document.getElementById('command-palette-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('command-palette-results');
+  const statusEl = document.getElementById('command-palette-status');
+  const dataEl = document.getElementById('command-palette-data');
+
+  const allItems: CommandItem[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+  let filtered: CommandItem[] = allItems;
+  let selectedIndex = 0;
+  let lastFocused: HTMLElement | null = null;
+
+  function renderResults() {
+    if (!resultsEl) return;
+    resultsEl.innerHTML = '';
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'cmd-empty';
+      empty.textContent = 'No matching pages, articles, or actions.';
+      resultsEl.appendChild(empty);
+      return;
+    }
+
+    const groups = new Map<string, Array<{ item: CommandItem; index: number }>>();
+    filtered.forEach((item, index) => {
+      const list = groups.get(item.group) ?? [];
+      list.push({ item, index });
+      groups.set(item.group, list);
+    });
+
+    groups.forEach((entries, groupName) => {
+      const label = document.createElement('div');
+      label.className = 'cmd-group-label';
+      label.textContent = groupName;
+      resultsEl.appendChild(label);
+
+      entries.forEach(({ item, index }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cmd-item';
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', index === selectedIndex ? 'true' : 'false');
+        btn.dataset.index = String(index);
+
+        const main = document.createElement('span');
+        main.className = 'cmd-item-main';
+
+        const title = document.createElement('span');
+        title.className = 'cmd-item-title';
+        title.textContent = item.title;
+
+        const sub = document.createElement('span');
+        sub.className = 'cmd-item-sub';
+        sub.textContent = item.subtitle;
+
+        main.appendChild(title);
+        main.appendChild(sub);
+
+        const badge = document.createElement('span');
+        badge.className = 'cmd-item-badge';
+        badge.textContent = item.external ? '↗' : item.action ? '⚡' : '→';
+
+        btn.appendChild(main);
+        btn.appendChild(badge);
+
+        btn.addEventListener('mouseenter', () => {
+          selectedIndex = index;
+          updateSelection();
+        });
+        btn.addEventListener('click', () => executeItem(item));
+
+        resultsEl.appendChild(btn);
+      });
+    });
+  }
+
+  function updateSelection() {
+    if (!resultsEl) return;
+    const buttons = resultsEl.querySelectorAll<HTMLButtonElement>('.cmd-item');
+    buttons.forEach((btn) => {
+      const idx = Number(btn.dataset.index);
+      const isSelected = idx === selectedIndex;
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      if (isSelected) {
+        btn.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function executeItem(item: CommandItem) {
+    if (item.action === 'toggle-theme') {
+      window.dispatchEvent(new CustomEvent('toggle-site-theme'));
+      if (statusEl) statusEl.textContent = 'Theme toggled';
+      setTimeout(closePalette, 220);
+      return;
+    }
+
+    if (item.action === 'copy-email') {
+      navigator.clipboard?.writeText('aryn.hmd@gmail.com').catch(() => {});
+      if (statusEl) statusEl.textContent = 'Copied aryn.hmd@gmail.com';
+      setTimeout(closePalette, 500);
+      return;
+    }
+
+    if (item.href) {
+      closePalette();
+      if (item.external) {
+        window.open(item.href, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = item.href;
+      }
+    }
+  }
+
+  function filterItems(query: string) {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      filtered = allItems;
+    } else {
+      const terms = q.split(/\s+/).filter(Boolean);
+      filtered = allItems.filter((item) => {
+        const hay = `${item.title} ${item.subtitle} ${item.group} ${item.keywords}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      });
+    }
+    selectedIndex = 0;
+    renderResults();
+  }
+
+  function openPalette() {
+    if (!backdrop || !input) return;
+    lastFocused = document.activeElement as HTMLElement | null;
+    backdrop.removeAttribute('hidden');
+    backdrop.setAttribute('aria-hidden', 'false');
+    if (statusEl) statusEl.textContent = '';
+    input.value = '';
+    filterItems('');
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closePalette() {
+    if (!backdrop) return;
+    backdrop.setAttribute('hidden', '');
+    backdrop.setAttribute('aria-hidden', 'true');
+    lastFocused?.focus();
+  }
+
+  document.querySelectorAll('[data-open-command-palette]').forEach((trigger) => {
+    trigger.addEventListener('click', openPalette);
+  });
+
+  backdrop?.addEventListener('click', (event) => {
+    if (event.target === backdrop) {
+      closePalette();
+    }
+  });
+
+  input?.addEventListener('input', () => {
+    filterItems(input.value);
+  });
+
+  window.addEventListener('keydown', (event) => {
+    const isCmdK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+    if (isCmdK) {
+      event.preventDefault();
+      if (backdrop?.hasAttribute('hidden')) {
+        openPalette();
+      } else {
+        closePalette();
+      }
+      return;
+    }
+
+    if (!backdrop || backdrop.hasAttribute('hidden')) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePalette();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (filtered.length > 0) {
+        selectedIndex = (selectedIndex + 1) % filtered.length;
+        updateSelection();
+      }
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (filtered.length > 0) {
+        selectedIndex = (selectedIndex - 1 + filtered.length) % filtered.length;
+        updateSelection();
+      }
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      const chosen = filtered[selectedIndex];
+      if (chosen) executeItem(chosen);
+    }
+  });
+</script>

@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found" noIndex={true}>
+  <div class="container-editorial not-found-shell">
+    <span class="eyebrow">404</span>
+    <h1 class="not-found-title">This page does not exist.</h1>
+    <p class="not-found-desc">
+      The link may be outdated, or the URL might have a typo. Use the command palette
+      (<kbd>⌘K</kbd>) or return to the homepage.
+    </p>
+    <div class="not-found-actions">
+      <a href="/" class="btn btn-primary">Go Home</a>
+      <a href="/work" class="btn btn-secondary">Case Studies</a>
+      <a href="/writing" class="btn btn-secondary">Writing</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found-shell {
+    padding-top: 6rem;
+    max-width: 620px;
+  }
+
+  .not-found-title {
+    margin: 0.75rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .not-found-desc {
+    margin: 1rem 0 0;
+    color: var(--ink-secondary);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .not-found-desc kbd {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    padding: 0.1rem 0.35rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+  }
+
+  .not-found-actions {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

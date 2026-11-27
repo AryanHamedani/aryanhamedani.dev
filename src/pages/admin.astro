@@ -1,0 +1,512 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Admin Moderation"
+  description="Protected moderation queue for aryanhamedani.dev."
+  noIndex={true}
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <div class="header-row">
+        <div>
+          <span class="eyebrow">Operations</span>
+          <h1 class="page-title">Moderation Queue</h1>
+        </div>
+        <button type="button" class="btn btn-secondary" id="admin-signout-btn" hidden>
+          Lock Session
+        </button>
+      </div>
+    </header>
+
+    <!-- Auth Gate -->
+    <section id="admin-auth-panel" class="surface-card auth-card">
+      <h2 class="section-subtitle">Authenticate</h2>
+      <p class="auth-hint">
+        Enter your <code>ADMIN_TOKEN</code>. It is stored only in <code>sessionStorage</code> for
+        this tab and sent via <code>Authorization: Bearer</code> headers.
+      </p>
+      <form id="admin-auth-form" class="auth-form">
+        <label class="sr-only" for="admin-token-input">Admin token</label>
+        <input
+          id="admin-token-input"
+          type="password"
+          required
+          autocomplete="off"
+          class="field-input"
+          placeholder="Bearer token..."
+        />
+        <button type="submit" class="btn btn-primary">Unlock</button>
+      </form>
+      <p id="admin-auth-error" class="status-error" role="alert"></p>
+    </section>
+
+    <!-- Workspace -->
+    <div id="admin-workspace" hidden>
+      <!-- Invite Minting -->
+      <section class="surface-card invite-panel" aria-labelledby="invite-heading">
+        <h2 id="invite-heading" class="section-subtitle">Mint Peer-Note Invite Link</h2>
+        <form id="invite-form" class="invite-form">
+          <div>
+            <label class="field-label" for="invite-label">Label *</label>
+            <input
+              id="invite-label"
+              name="label"
+              type="text"
+              required
+              minlength="2"
+              maxlength="120"
+              class="field-input"
+              placeholder="e.g. Dobare backend team"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="invite-uses">Max Uses</label>
+            <input id="invite-uses" name="maxUses" type="number" min="1" max="100" value="1" class="field-input" />
+          </div>
+          <div>
+            <label class="field-label" for="invite-days">Expires (days)</label>
+            <input id="invite-days" name="expiresInDays" type="number" min="1" max="365" value="30" class="field-input" />
+          </div>
+          <div class="invite-submit-col">
+            <button type="submit" class="btn btn-primary">Generate Link</button>
+          </div>
+        </form>
+        <div id="invite-result" class="invite-result" hidden></div>
+      </section>
+
+      <!-- Filters -->
+      <div class="queue-toolbar">
+        <div class="toolbar-group">
+          <label class="field-label" for="filter-entity">Entity</label>
+          <select id="filter-entity" class="field-select">
+            <option value="">All entities</option>
+            <option value="peer_notes">Peer Notes</option>
+            <option value="comments">Comments</option>
+            <option value="suggestions">Suggestions / AMA</option>
+            <option value="inquiries">Inquiries</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <label class="field-label" for="filter-status">Status</label>
+          <select id="filter-status" class="field-select">
+            <option value="pending" selected>Pending</option>
+            <option value="">All statuses</option>
+            <option value="new">New (Inquiries)</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="replied">Replied</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="refresh-queue-btn">Refresh</button>
+        <span class="font-mono-meta toolbar-status" id="queue-status"></span>
+      </div>
+
+      <div id="queue-container" class="queue-container"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3rem;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    font-weight: 700;
+  }
+
+  .section-subtitle {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .auth-card {
+    max-width: 520px;
+    padding: 1.5rem;
+  }
+
+  .auth-hint {
+    margin: 0.5rem 0 1.25rem;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .auth-form {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .status-error {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--accent);
+  }
+
+  .invite-panel {
+    padding: 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .invite-form {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+    align-items: end;
+  }
+
+  @media (min-width: 768px) {
+    .invite-form {
+      grid-template-columns: 2fr 0.75fr 0.75fr auto;
+    }
+  }
+
+  .invite-result {
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    word-break: break-all;
+    color: var(--ok);
+  }
+
+  .queue-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .toolbar-group {
+    min-width: 11rem;
+  }
+
+  .toolbar-status {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-inline-start: auto;
+  }
+
+  .queue-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.queue-group-title) {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  :global(.queue-card) {
+    padding: 1.25rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    margin-bottom: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  :global(.queue-card-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.queue-card-body) {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-primary);
+    white-space: pre-wrap;
+  }
+
+  :global(.queue-card-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  :global(.queue-empty) {
+    padding: 1.5rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'aryanhamedani_admin_token';
+
+  const authPanel = document.getElementById('admin-auth-panel');
+  const authForm = document.getElementById('admin-auth-form') as HTMLFormElement | null;
+  const tokenInput = document.getElementById('admin-token-input') as HTMLInputElement | null;
+  const authError = document.getElementById('admin-auth-error');
+  const workspace = document.getElementById('admin-workspace');
+  const signoutBtn = document.getElementById('admin-signout-btn');
+
+  const filterEntity = document.getElementById('filter-entity') as HTMLSelectElement | null;
+  const filterStatus = document.getElementById('filter-status') as HTMLSelectElement | null;
+  const refreshBtn = document.getElementById('refresh-queue-btn');
+  const queueStatus = document.getElementById('queue-status');
+  const queueContainer = document.getElementById('queue-container');
+
+  const inviteForm = document.getElementById('invite-form') as HTMLFormElement | null;
+  const inviteResult = document.getElementById('invite-result');
+
+  function getToken(): string {
+    return sessionStorage.getItem(STORAGE_KEY) || '';
+  }
+
+  function setLocked(locked: boolean) {
+    if (locked) {
+      sessionStorage.removeItem(STORAGE_KEY);
+      authPanel?.removeAttribute('hidden');
+      workspace?.setAttribute('hidden', '');
+      signoutBtn?.setAttribute('hidden', '');
+    } else {
+      authPanel?.setAttribute('hidden', '');
+      workspace?.removeAttribute('hidden');
+      signoutBtn?.removeAttribute('hidden');
+    }
+  }
+
+  async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
+    const token = getToken();
+    const res = await fetch(url, {
+      ...init,
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        authorization: `Bearer ${token}`,
+        ...(init?.headers ?? {}),
+      },
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; data?: T; error?: { message?: string } };
+    if (res.status === 401) {
+      setLocked(true);
+      throw new Error('Unauthorized — check ADMIN_TOKEN.');
+    }
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error?.message || `Request failed (${res.status})`);
+    }
+    return data.data as T;
+  }
+
+  async function moderate(payload: Record<string, unknown>) {
+    await apiFetch('/api/admin/moderate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    await loadQueue();
+  }
+
+  async function loadQueue() {
+    if (!queueContainer || !queueStatus) return;
+    const params = new URLSearchParams();
+    if (filterEntity?.value) params.set('entity', filterEntity.value);
+    if (filterStatus?.value) params.set('status', filterStatus.value);
+
+    queueStatus.textContent = 'Loading…';
+    try {
+      const data = await apiFetch<{
+        inquiries: Array<Record<string, any>>;
+        peer_notes: Array<Record<string, any>>;
+        comments: Array<Record<string, any>>;
+        suggestions: Array<Record<string, any>>;
+      }>(`/api/admin/queue?${params.toString()}`);
+
+      queueContainer.innerHTML = '';
+      let total = 0;
+
+      const renderSection = (
+        title: string,
+        entity: 'inquiries' | 'peer_notes' | 'comments' | 'suggestions',
+        items: Array<Record<string, any>>,
+      ) => {
+        if (!items || items.length === 0) return;
+        total += items.length;
+        const section = document.createElement('section');
+        const heading = document.createElement('h3');
+        heading.className = 'queue-group-title';
+        heading.textContent = `${title} (${items.length})`;
+        section.appendChild(heading);
+
+        items.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'queue-card';
+
+          const head = document.createElement('div');
+          head.className = 'queue-card-head';
+          const who =
+            entity === 'inquiries'
+              ? `[${item.intent}] ${item.name} <${item.email}>${item.company ? ` · ${item.company}` : ''}`
+              : entity === 'peer_notes'
+                ? `${item.author_name} (${item.role} @ ${item.company}) · ${item.relationship}`
+                : entity === 'comments'
+                  ? `${item.author_name} on /${item.post_slug}`
+                  : `[${item.kind}] ${item.author_name || 'Anonymous'} · public=${item.is_public ? 'yes' : 'no'}`;
+
+          const left = document.createElement('span');
+          left.textContent = who;
+          const right = document.createElement('span');
+          right.className = 'tag';
+          right.textContent = `${item.status} · ${String(item.created_at).slice(0, 10)}`;
+          head.append(left, right);
+
+          const body = document.createElement('p');
+          body.className = 'queue-card-body';
+          if (item.lang === 'fa') body.dir = 'rtl';
+          body.textContent = item.body ?? item.message ?? '';
+
+          card.append(head, body);
+
+          let answerBox: HTMLTextAreaElement | null = null;
+          if (entity === 'suggestions') {
+            answerBox = document.createElement('textarea');
+            answerBox.className = 'field-textarea';
+            answerBox.rows = 3;
+            answerBox.placeholder = 'Optional public answer…';
+            answerBox.value = item.answer ?? '';
+            card.appendChild(answerBox);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'queue-card-actions';
+
+          const statuses =
+            entity === 'inquiries'
+              ? ['read', 'replied', 'archived', 'spam']
+              : ['approved', 'rejected', 'pending'];
+
+          statuses.forEach((st) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = st === 'approved' || st === 'replied' ? 'btn btn-primary' : 'btn btn-secondary';
+            btn.textContent = st;
+            btn.addEventListener('click', () => {
+              const payload: Record<string, unknown> = { entity, id: item.id, status: st };
+              if (entity === 'suggestions' && answerBox) {
+                payload.answer = answerBox.value.trim() || null;
+              }
+              moderate(payload).catch((err) => {
+                queueStatus.textContent = err instanceof Error ? err.message : 'Action failed';
+              });
+            });
+            actions.appendChild(btn);
+          });
+
+          card.appendChild(actions);
+          section.appendChild(card);
+        });
+
+        queueContainer.appendChild(section);
+      };
+
+      renderSection('Peer Notes', 'peer_notes', data.peer_notes);
+      renderSection('Comments', 'comments', data.comments);
+      renderSection('Suggestions / AMA', 'suggestions', data.suggestions);
+      renderSection('Inquiries', 'inquiries', data.inquiries);
+
+      if (total === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'queue-empty';
+        empty.textContent = 'No items matching the current filter.';
+        queueContainer.appendChild(empty);
+      }
+
+      queueStatus.textContent = `${total} item${total === 1 ? '' : 's'} loaded`;
+    } catch (err) {
+      queueStatus.textContent = err instanceof Error ? err.message : 'Failed to load queue';
+    }
+  }
+
+  authForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!tokenInput || !authError) return;
+    authError.textContent = '';
+    const candidate = tokenInput.value.trim();
+    if (!candidate) return;
+    sessionStorage.setItem(STORAGE_KEY, candidate);
+    try {
+      await apiFetch('/api/admin/queue?limit=1');
+      tokenInput.value = '';
+      setLocked(false);
+      await loadQueue();
+    } catch (err) {
+      setLocked(true);
+      authError.textContent = err instanceof Error ? err.message : 'Authentication failed';
+    }
+  });
+
+  signoutBtn?.addEventListener('click', () => setLocked(true));
+  filterEntity?.addEventListener('change', loadQueue);
+  filterStatus?.addEventListener('change', loadQueue);
+  refreshBtn?.addEventListener('click', loadQueue);
+
+  inviteForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!inviteResult) return;
+    const fd = new FormData(inviteForm);
+    try {
+      const created = await apiFetch<{ token: string; label: string; maxUses: number }>('/api/admin/invites', {
+        method: 'POST',
+        body: JSON.stringify({
+          label: String(fd.get('label') ?? '').trim(),
+          maxUses: Number(fd.get('maxUses') ?? 1),
+          expiresInDays: Number(fd.get('expiresInDays') ?? 30),
+        }),
+      });
+      const fullUrl = `${window.location.origin}/notes/submit?token=${encodeURIComponent(created.token)}`;
+      inviteResult.textContent = `Invite URL (${created.label}, max ${created.maxUses}): ${fullUrl}`;
+      inviteResult.removeAttribute('hidden');
+      inviteForm.reset();
+    } catch (err) {
+      inviteResult.textContent = err instanceof Error ? err.message : 'Could not mint invite';
+      inviteResult.removeAttribute('hidden');
+    }
+  });
+
+  if (getToken()) {
+    setLocked(false);
+    loadQueue();
+  }
+</script>

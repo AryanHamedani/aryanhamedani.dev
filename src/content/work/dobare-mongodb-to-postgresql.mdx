@@ -1,0 +1,77 @@
+---
+title: "Live MongoDB → PostgreSQL Cutover & Modular Monolith"
+summary: "Refactored a brownfield Django codebase in production into ~80 bounded-context apps with isolated Celery queues, completing a live database migration from MongoDB to PostgreSQL while holding availability above 99.9%."
+company: "Idekavan Group (Dobare)"
+role: "Backend Engineer → Technical Manager"
+period: "2023 – 2025"
+featured: true
+order: 1
+metrics:
+  - ">99.9% availability during cutover"
+  - "~80 bounded-context Django apps"
+  - "25+ isolated Celery queues"
+  - "~45 production Kubernetes pods"
+stack:
+  - "Python"
+  - "Django"
+  - "PostgreSQL"
+  - "MongoDB"
+  - "Celery"
+  - "RabbitMQ"
+  - "Kubernetes"
+draft: false
+---
+
+## Context
+
+Dobare is a multi-tenant customer-loyalty SaaS serving Iranian SMBs with automated SMS campaigns, behavioral segmentation, cashback and referral programs, and merchant POS/storefront integrations. When I joined the codebase full-time in August 2023, core domain models were split across a tangled brownfield Django monolith backed heavily by MongoDB.
+
+As tenant count and campaign volume grew, two structural problems compounded each other:
+
+1. **Relational integrity lived in application code.** Loyalty balances, campaign attribution, subscription state, and tenant boundaries had implicit relationships enforced by convention rather than database constraints.
+2. **Tightly coupled Django apps and shared worker queues made every change risky.** A slow campaign fan-out or reporting query could stall latency-sensitive customer redemptions, and refactoring one domain routinely broke another.
+
+We needed to move the system onto PostgreSQL and establish clear domain boundaries — without freezing feature delivery and without taking a maintenance window that would disrupt live merchants.
+
+## Constraints
+
+- **No big-bang freeze.** Commercial roadmap delivery had to continue throughout the refactor; pausing product work for six months was not an option.
+- **Mixed identifier reality.** Existing APIs, webhooks, and mobile/merchant clients referenced MongoDB `ObjectId` values alongside newly created PostgreSQL integer primary keys.
+- **Small team.** The migration had to be operable and debuggable by a small engineering team without dedicated database reliability engineers.
+- **Blast-radius containment.** Asynchronous workloads (campaign dispatch, webhook delivery, wallet updates, analytics sync) had completely different latency and retry profiles and could not share a single failure domain.
+
+## Architecture & Trade-Offs
+
+### 1. Strangler-Style Modular Monolith
+
+Rather than splitting the platform into premature microservices — which would have multiplied deployment, schema, and distributed-transaction overhead for a four-person team — we reorganized the Django codebase into roughly 80 bounded-context apps organized by domain and shared kernel boundaries.
+
+Each domain owns its models, services, and write paths. Cross-domain interactions go through explicit service interfaces or asynchronous events rather than reaching directly into another app's tables.
+
+### 2. Per-Domain Queue Isolation
+
+We partitioned Celery workers into 25+ isolated queues backed by RabbitMQ, running across roughly 45 production Kubernetes replicas. Latency-sensitive user flows (OTP, point redemption, checkout webhooks) never compete for worker slots with bulk campaign generation or scheduled exports.
+
+### 3. Feature-Flagged Dual-Write & Reconciliation
+
+To cut over from MongoDB to PostgreSQL live, we broke the migration into per-domain phases rather than a single global switch:
+
+1. **Schema & shadow models.** Introduce normalized PostgreSQL tables with explicit foreign keys and unique constraints alongside existing MongoDB collections.
+2. **Dual-write behind feature flags.** Write to PostgreSQL and MongoDB in tandem per domain, with structured mismatch logging whenever the two diverged.
+3. **Mixed-ID resolution layer.** Support both legacy `ObjectId` lookups and new PostgreSQL primary keys at API and internal resolver boundaries so external integrations did not break mid-cutover.
+4. **Backfill & reconciliation.** Run idempotent backfill jobs and row-level verification scripts comparing counts, balances, and edge timestamps before shifting reads.
+5. **Read flip & staged severance.** Move read traffic to PostgreSQL domain by domain, observe production error rates and query plans, and only then run dedicated MongoDB cleanup and severance releases to delete dead collections and adapters.
+
+The obvious trade-off was temporary code complexity: dual-write paths and mixed-ID resolvers require discipline to delete promptly once a domain is cut over. We treated cleanup MRs as first-class milestones rather than optional tech debt.
+
+## Verified Impact
+
+- **Availability held above 99.9%** across the multi-stage cutover with zero unscheduled downtime attributable to the database migration.
+- **Clean domain ownership** across ~80 bounded-context Django apps and 25+ isolated Celery queues running across ~45 production pods.
+- **Relational guarantees moved to PostgreSQL** — eliminating whole classes of orphaned records and race-prone application-level checks.
+- **Full legacy severance** completed through staged cleanup releases rather than leaving MongoDB running indefinitely as a "just in case" dependency.
+
+## What I'd Do Differently
+
+- **Automate drift dashboards earlier.** Early in the migration, reconciliation ran as ad-hoc scripts. Having a lightweight, continuous drift metric per domain from week one would have cut the time between dual-write enablement and read cutover in half.
+- **Set explicit expiry dates on compatibility shims.** Mixed `ObjectId`/PK resolvers are indispensable during a zero-downtime migration, but without a tracked removal date on each flag, callers quietly keep sending legacy identifiers longer than necessary.

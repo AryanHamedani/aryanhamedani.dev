@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout
+  title="Now"
+  description="What Aryan Hamedani is focused on right now — engineering leadership, open-source tooling, writing, and life in Tehran."
+>
+  <div class="container-editorial page-shell">
+    <div class="container-reading">
+      <header class="page-header">
+        <span class="eyebrow">Now</span>
+        <h1 class="page-title">What I'm Focused On</h1>
+        <p class="page-lead">{profile.now.intro}</p>
+        <div class="now-meta font-mono-meta">
+          <span>Updated {profile.now.updatedAt}</span>
+          <span aria-hidden="true">·</span>
+          <span>{profile.location}</span>
+        </div>
+      </header>
+
+      <div class="now-list">
+        {
+          profile.now.items.map((item, idx) => (
+            <section class="surface-card now-card">
+              <div class="now-card-head">
+                <span class="font-mono-meta now-idx">0{idx + 1}</span>
+                <h2 class="now-area">{item.area}</h2>
+              </div>
+              <p class="now-detail">{item.detail}</p>
+            </section>
+          ))
+        }
+      </div>
+
+      <footer class="now-footer">
+        <a href="/writing" class="btn btn-secondary">Read Writing</a>
+        <a href="/projects" class="btn btn-secondary">Browse Projects</a>
+        <a href="/contact" class="btn btn-ghost font-mono-meta" style="font-size: 0.8125rem;">
+          Say hi →
+        </a>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .now-meta {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.55rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .now-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .now-card {
+    padding: 1.5rem;
+  }
+
+  .now-card-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .now-idx {
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .now-area {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .now-detail {
+    margin: 0.65rem 0 0;
+    font-size: 0.96875rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .now-footer {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+</style>

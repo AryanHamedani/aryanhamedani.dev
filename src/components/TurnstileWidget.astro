@@ -1,0 +1,126 @@
+---
+interface Props {
+  id: string;
+  siteKey?: string;
+}
+
+const { id } = Astro.props;
+const siteKey =
+  Astro.props.siteKey ??
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ??
+  process.env.TURNSTILE_SITE_KEY ??
+  '';
+const hasKey = siteKey.trim().length > 0;
+---
+
+<div class="turnstile-wrapper" data-turnstile-wrapper data-turnstile-id={id} data-site-key={siteKey}>
+  <input type="hidden" name="turnstileToken" id={`${id}-token`} value={hasKey ? '' : 'dev-local-token'} />
+
+  {
+    hasKey ? (
+      <div id={`${id}-widget`} class="turnstile-slot" aria-label="Human verification" />
+    ) : (
+      <div class="turnstile-dev-notice" role="status">
+        <span class="turnstile-dev-dot" aria-hidden="true" />
+        <span class="font-mono-meta">
+          Turnstile verification inactive in local dev (<code>TURNSTILE_SITE_KEY</code> unset).
+        </span>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .turnstile-wrapper {
+    margin-block: 0.25rem;
+  }
+
+  .turnstile-dev-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    background-color: var(--bg-sunken);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-md);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .turnstile-dev-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--warn);
+    flex-shrink: 0;
+  }
+</style>
+
+<script>
+  declare global {
+    interface Window {
+      turnstile?: {
+        render: (
+          el: HTMLElement,
+          opts: {
+            sitekey: string;
+            theme?: 'dark' | 'light' | 'auto';
+            callback?: (token: string) => void;
+            'expired-callback'?: () => void;
+            'error-callback'?: () => void;
+          },
+        ) => string;
+        reset: (widgetId?: string) => void;
+      };
+    }
+  }
+
+  function loadTurnstileScript(): Promise<void> {
+    if (window.turnstile) return Promise.resolve();
+    const existing = document.querySelector<HTMLScriptElement>('script[data-turnstile-script]');
+    if (existing) {
+      return new Promise((resolve) => {
+        existing.addEventListener('load', () => resolve(), { once: true });
+      });
+    }
+    return new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.dataset.turnstileScript = 'true';
+      script.addEventListener('load', () => resolve(), { once: true });
+      document.head.appendChild(script);
+    });
+  }
+
+  const wrappers = document.querySelectorAll<HTMLElement>('[data-turnstile-wrapper]');
+  wrappers.forEach((wrapper) => {
+    const siteKey = (wrapper.dataset.siteKey ?? '').trim();
+    const id = wrapper.dataset.turnstileId ?? '';
+    if (!siteKey || !id) return;
+
+    const slot = document.getElementById(`${id}-widget`);
+    const tokenInput = document.getElementById(`${id}-token`) as HTMLInputElement | null;
+    if (!slot || !tokenInput) return;
+
+    loadTurnstileScript().then(() => {
+      if (!window.turnstile) return;
+      const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const widgetId = window.turnstile.render(slot, {
+        sitekey: siteKey,
+        theme,
+        callback: (token: string) => {
+          tokenInput.value = token;
+        },
+        'expired-callback': () => {
+          tokenInput.value = '';
+        },
+        'error-callback': () => {
+          tokenInput.value = '';
+        },
+      });
+      wrapper.dataset.widgetId = widgetId;
+    });
+  });
+</script>

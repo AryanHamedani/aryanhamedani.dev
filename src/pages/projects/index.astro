@@ -1,0 +1,227 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROJECT_CATEGORY_LABELS, PROJECT_CATEGORY_ORDER } from '../../lib/format';
+
+const projectEntries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const grouped = PROJECT_CATEGORY_ORDER.map((category) => ({
+  category,
+  label: PROJECT_CATEGORY_LABELS[category] ?? category,
+  items: projectEntries.filter((p) => p.data.category === category),
+})).filter((group) => group.items.length > 0);
+---
+
+<BaseLayout
+  title="Open-Source Lab"
+  description="Curated open-source projects, developer tooling, Linux desktop utilities, and theme engineering by Aryan Hamedani."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <span class="eyebrow">Open-Source Lab</span>
+      <h1 class="page-title">Projects &amp; Tooling</h1>
+      <p class="page-lead">
+        A curated shelf of backend tools, infrastructure helpers, Linux desktop craft, and themes —
+        built to solve real friction in daily engineering work.
+      </p>
+    </header>
+
+    {
+      grouped.length === 0 ? (
+        <div class="surface-well empty-state">
+          Projects catalog is being curated. Browse repositories directly on{' '}
+          <a href="https://github.com/AryanHamedani" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          .
+        </div>
+      ) : (
+        <div class="category-stack">
+          {grouped.map((group) => (
+            <section class="category-section" aria-labelledby={`cat-${group.category}`}>
+              <div class="category-head">
+                <h2 id={`cat-${group.category}`} class="category-title">
+                  {group.label}
+                </h2>
+                <span class="font-mono-meta category-count">
+                  {group.items.length} {group.items.length === 1 ? 'project' : 'projects'}
+                </span>
+              </div>
+
+              <div class="projects-grid">
+                {group.items.map((project) => (
+                  <article class="surface-card surface-card-interactive project-card">
+                    <div class="project-top">
+                      <h3 class="project-name">
+                        <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">
+                          {project.data.name}
+                        </a>
+                      </h3>
+                      <span class="tag">{project.data.language}</span>
+                    </div>
+
+                    <p class="project-tagline">{project.data.tagline}</p>
+
+                    {project.data.highlights.length > 0 && (
+                      <ul class="project-highlights">
+                        {project.data.highlights.map((h) => (
+                          <li>{h}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <div class="project-links font-mono-meta">
+                      <a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">
+                        Repository ↗
+                      </a>
+                      {project.data.homepageUrl && (
+                        <a href={project.data.homepageUrl} target="_blank" rel="noopener noreferrer">
+                          Live / Docs ↗
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3.5rem;
+  }
+
+  .page-header {
+    max-width: 680px;
+    margin-bottom: 3rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .category-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .category-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .category-title {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .category-count {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .project-card {
+    padding: 1.375rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .project-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .project-name {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+
+  .project-name a {
+    color: var(--ink-display);
+    text-decoration: none;
+  }
+
+  .project-name a:hover {
+    color: var(--accent);
+  }
+
+  .project-tagline {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-secondary);
+    line-height: 1.6;
+  }
+
+  .project-highlights {
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    font-size: 0.84375rem;
+    color: var(--ink-tertiary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .project-links {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+  }
+
+  .project-links a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .project-links a:hover {
+    color: var(--accent);
+  }
+
+  .empty-state {
+    padding: 2rem;
+    color: var(--ink-muted);
+  }
+
+  .empty-state a {
+    color: var(--accent);
+  }
+</style>

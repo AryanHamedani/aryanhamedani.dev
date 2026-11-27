@@ -1,0 +1,67 @@
+---
+title: "Nine-Gateway Idempotent Payment Subsystem"
+summary: "Unified nine heterogeneous Iranian payment gateways behind a single domain contract, pairing a verification registry with database-level pending-intent constraints to prevent double-spend and provider-specific leakage."
+company: "Idekavan Group (Dobare)"
+role: "Backend Engineer & Technical Manager"
+period: "2024 – 2025"
+featured: true
+order: 3
+metrics:
+  - "9 payment gateways behind 1 domain contract"
+  - "Database-enforced pending-intent uniqueness"
+  - "Zero provider-specific logic in business workflows"
+stack:
+  - "Python"
+  - "Django"
+  - "PostgreSQL"
+  - "Payment APIs"
+  - "REST / Webhooks"
+draft: false
+---
+
+## Context
+
+In Iran's merchant payment ecosystem, supporting a single payment gateway is rarely enough. Merchants bring existing contracts with different acquiring banks and payment facilitators, gateways experience intermittent regional outages, and subscription billing vs. wallet top-ups often require routing through different providers.
+
+Over time, Dobare needed to support **nine distinct Iranian payment gateways**. Each gateway had its own authentication scheme, token-request payload, redirect flow, callback parameter naming, error-code taxonomy, and verification semantics. Letting those differences leak into checkout, subscription, and wallet workflows would have turned every new gateway or billing feature into a brittle matrix of conditionals.
+
+## Constraints
+
+- **Heterogeneous upstream contracts.** Some gateways return verification state synchronously on callback; others require a second server-to-server verify call with strict idempotency windows, and several treat repeated verification calls as errors rather than idempotent reads.
+- **Duplicate callbacks and user retries.** Users refresh return URLs, mobile webviews re-fire redirects, and network blips cause concurrent verification attempts for the same transaction.
+- **Strict financial invariants.** Double-crediting a wallet or activating two overlapping subscription intents for a single offering is unacceptable; correctness cannot depend on "usually only one request arrives."
+
+## Architecture & Trade-Offs
+
+### 1. Single Abstract Gateway Contract
+
+We placed all nine gateway adapters behind a single abstract gateway interface. Business workflows (subscriptions, wallet top-ups, add-on purchases) never import a concrete provider adapter or inspect provider-specific status codes. They interact strictly with domain-level operations:
+
+- **Initiate** a payment intent and receive a normalized redirect/handoff descriptor.
+- **Verify** a callback payload and receive a normalized domain outcome (`succeeded`, `failed`, `already_verified`, `ambiguous`).
+- **Normalize errors** into a small, explicit domain taxonomy so callers handle retryable vs. terminal failures uniformly.
+
+### 2. Verification Registry & Idempotency Guards
+
+Because several gateways return errors or ambiguous states if you call their verify endpoint twice, we backed verification with an explicit **verification registry** and transactional state machine:
+
+- Every payment intent transitions through strict, database-guarded states.
+- Concurrent callback or verification requests lock and check the registry before touching the upstream provider, returning the recorded outcome if verification already succeeded.
+- Ambiguous network failures during verification are recorded explicitly so reconciliation jobs can inspect and settle them rather than blindly re-initiating or silently dropping funds.
+
+### 3. Database-Level Pending-Intent Uniqueness
+
+Application-level "check if pending payment exists, then create" logic fails under concurrent clicks. We enforced **partial unique constraints in PostgreSQL** on pending payment intents (including per-offering pending subscription intents), guaranteeing at the storage layer that a tenant cannot accidentally spawn parallel active checkout intents for the same subscription offering.
+
+The trade-off is a slightly stricter contract when adding a new gateway: every adapter must map its quirks into the shared domain model and pass the same contract test suite, even when a provider's API is irregular. That upfront friction pays back immediately every time a new billing workflow is added once and works across all nine gateways.
+
+## Verified Impact
+
+- **Nine Iranian payment gateways** integrated behind one domain contract with zero provider-specific branching in subscription or wallet workflows.
+- **Eliminated double-spend and duplicate-intent races** through database-level pending-intent uniqueness and verification-registry state transitions.
+- **Predictable onboarding** for additional gateways: new providers are isolated to a single adapter module and contract test suite.
+
+## What I'd Do Differently
+
+- **Capture raw provider request/response envelopes in a structured audit log from day one.** When a third-party gateway silently changes an error code or callback field, having sanitized, queryable raw envelopes tied to the payment intent ID saves hours during incident triage.
+- **Model "pending bank settlement" separately from "verified."** Distinguishing immediate verification from delayed settlement edge cases makes financial reconciliation with accounting teams significantly cleaner.

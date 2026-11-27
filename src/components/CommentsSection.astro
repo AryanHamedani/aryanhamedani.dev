@@ -1,0 +1,377 @@
+---
+import TurnstileWidget from './TurnstileWidget.astro';
+
+interface Props {
+  slug: string;
+  defaultLang?: 'en' | 'fa';
+}
+
+const { slug, defaultLang = 'en' } = Astro.props;
+---
+
+<section class="comments-section" aria-labelledby="comments-heading" data-comments-root data-post-slug={slug}>
+  <div class="comments-header">
+    <div>
+      <span class="eyebrow">Discussion</span>
+      <h2 id="comments-heading" class="comments-title">Comments</h2>
+    </div>
+    <span class="font-mono-meta comments-count" data-comments-count>Loading…</span>
+  </div>
+
+  <div class="comments-list" data-comments-list aria-live="polite">
+    <div class="skeleton" style="height: 4rem;"></div>
+  </div>
+
+  <form class="surface-card comment-form" data-comment-form novalidate>
+    <h3 class="comment-form-title">Leave a note</h3>
+    <p class="comment-form-hint">
+      Comments are moderated before appearing publicly. English and Persian (فارسی) are both welcome.
+    </p>
+
+    <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+    <div class="form-row-2">
+      <div>
+        <label class="field-label" for={`comment-name-${slug}`}>Name *</label>
+        <input
+          id={`comment-name-${slug}`}
+          name="authorName"
+          type="text"
+          required
+          minlength="2"
+          maxlength="100"
+          class="field-input"
+          placeholder="Your name"
+        />
+      </div>
+      <div>
+        <label class="field-label" for={`comment-url-${slug}`}>Website (optional)</label>
+        <input
+          id={`comment-url-${slug}`}
+          name="authorUrl"
+          type="url"
+          maxlength="300"
+          class="field-input"
+          placeholder="https://..."
+        />
+      </div>
+    </div>
+
+    <div class="form-row-lang">
+      <label class="field-label" for={`comment-lang-${slug}`}>Language</label>
+      <select id={`comment-lang-${slug}`} name="lang" class="field-select">
+        <option value="en" selected={defaultLang === 'en'}>English (LTR)</option>
+        <option value="fa" selected={defaultLang === 'fa'}>فارسی (RTL)</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for={`comment-body-${slug}`}>Comment *</label>
+      <textarea
+        id={`comment-body-${slug}`}
+        name="body"
+        required
+        minlength="3"
+        maxlength="2000"
+        class="field-textarea"
+        dir={defaultLang === 'fa' ? 'rtl' : 'ltr'}
+        placeholder="Share a technical note, question, or counter-perspective..."
+      ></textarea>
+    </div>
+
+    <TurnstileWidget id={`turnstile-comment-${slug}`} />
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-submit-btn>Post Comment</button>
+      <span class="form-status" data-form-status role="status" aria-live="polite"></span>
+    </div>
+  </form>
+</section>
+
+<style>
+  .comments-section {
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .comments-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .comments-title {
+    margin: 0.35rem 0 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  .comments-count {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-bottom: 2rem;
+  }
+
+  :global(.comment-empty) {
+    padding: 1.25rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.comment-card) {
+    padding: 1.125rem 1.25rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  :global(.comment-card-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  :global(.comment-author) {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--ink-display);
+    text-decoration: none;
+  }
+
+  :global(a.comment-author:hover) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :global(.comment-date) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.comment-body) {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-primary);
+    white-space: pre-wrap;
+    line-height: 1.7;
+  }
+
+  .comment-form {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .comment-form-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .comment-form-hint {
+    margin: -0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .form-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .form-row-lang {
+    max-width: 14rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .form-status {
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .form-status[data-state="ok"] {
+    color: var(--ok);
+  }
+
+  .form-status[data-state="error"] {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  interface PublicComment {
+    id: string;
+    postSlug: string;
+    authorName: string;
+    authorUrl: string | null;
+    lang: 'en' | 'fa';
+    body: string;
+    createdAt: string;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-comments-root]').forEach((root) => {
+    const slug = root.dataset.postSlug ?? '';
+    const listEl = root.querySelector<HTMLElement>('[data-comments-list]');
+    const countEl = root.querySelector<HTMLElement>('[data-comments-count]');
+    const form = root.querySelector<HTMLFormElement>('[data-comment-form]');
+    const statusEl = root.querySelector<HTMLElement>('[data-form-status]');
+    const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit-btn]');
+    const langSelect = form?.querySelector<HTMLSelectElement>('select[name="lang"]');
+    const bodyTextarea = form?.querySelector<HTMLTextAreaElement>('textarea[name="body"]');
+
+    langSelect?.addEventListener('change', () => {
+      if (bodyTextarea) {
+        bodyTextarea.dir = langSelect.value === 'fa' ? 'rtl' : 'ltr';
+      }
+    });
+
+    async function loadComments() {
+      if (!listEl || !countEl || !slug) return;
+      try {
+        const res = await fetch(`/api/comments?slug=${encodeURIComponent(slug)}`, {
+          headers: { accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = (await res.json()) as { ok: boolean; data?: PublicComment[] };
+        const comments = payload.ok && Array.isArray(payload.data) ? payload.data : [];
+
+        countEl.textContent =
+          comments.length === 1 ? '1 comment' : `${comments.length} comments`;
+        listEl.innerHTML = '';
+
+        if (comments.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'comment-empty';
+          empty.textContent = 'No approved comments yet. Be the first to add a note.';
+          listEl.appendChild(empty);
+          return;
+        }
+
+        comments.forEach((c) => {
+          const card = document.createElement('article');
+          card.className = 'comment-card';
+          if (c.lang === 'fa') {
+            card.dir = 'rtl';
+            card.lang = 'fa';
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'comment-card-meta';
+
+          if (c.authorUrl) {
+            const link = document.createElement('a');
+            link.className = 'comment-author';
+            link.href = c.authorUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer ugc';
+            link.textContent = c.authorName;
+            meta.appendChild(link);
+          } else {
+            const name = document.createElement('span');
+            name.className = 'comment-author';
+            name.textContent = c.authorName;
+            meta.appendChild(name);
+          }
+
+          const date = document.createElement('time');
+          date.className = 'comment-date';
+          date.dateTime = c.createdAt;
+          date.textContent = new Date(c.createdAt).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          });
+          meta.appendChild(date);
+
+          const body = document.createElement('p');
+          body.className = 'comment-body';
+          body.textContent = c.body;
+
+          card.append(meta, body);
+          listEl.appendChild(card);
+        });
+      } catch {
+        countEl.textContent = 'Comments offline';
+        listEl.innerHTML = '';
+        const empty = document.createElement('div');
+        empty.className = 'comment-empty';
+        empty.textContent = 'Comments are currently unavailable in this environment.';
+        listEl.appendChild(empty);
+      }
+    }
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!statusEl || !submitBtn) return;
+
+      const fd = new FormData(form);
+      const payload = {
+        postSlug: slug,
+        authorName: String(fd.get('authorName') ?? '').trim(),
+        authorUrl: String(fd.get('authorUrl') ?? '').trim() || undefined,
+        lang: (String(fd.get('lang') ?? 'en') === 'fa' ? 'fa' : 'en') as 'en' | 'fa',
+        body: String(fd.get('body') ?? '').trim(),
+        turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+        website: String(fd.get('website') ?? ''),
+      };
+
+      submitBtn.disabled = true;
+      statusEl.dataset.state = '';
+      statusEl.textContent = 'Submitting…';
+
+      try {
+        const res = await fetch('/api/comments', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: { message?: string } };
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error?.message || 'Could not submit comment. Please check your inputs.');
+        }
+        statusEl.dataset.state = 'ok';
+        statusEl.textContent = 'Received — your comment is queued for moderation.';
+        form.reset();
+      } catch (err) {
+        statusEl.dataset.state = 'error';
+        statusEl.textContent = err instanceof Error ? err.message : 'Submission failed.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadComments();
+  });
+</script>

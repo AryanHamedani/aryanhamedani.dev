@@ -1,0 +1,289 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TurnstileWidget from '../../components/TurnstileWidget.astro';
+---
+
+<BaseLayout
+  title="Submit a Peer Note"
+  description="Share a note about working with Aryan Hamedani. Supports invite links as well as open submissions in English or Persian."
+>
+  <div class="container-editorial page-shell">
+    <div class="container-reading">
+      <a href="/notes" class="back-link font-mono-meta">← Back to Peer Notes</a>
+
+      <header class="page-header">
+        <span class="eyebrow">Working With Aryan</span>
+        <h1 class="page-title">Write a Peer Note</h1>
+        <p class="page-lead">
+          Worked with me on a team, project, or mentorship cohort? Share a short, honest note. All
+          submissions are reviewed before appearing publicly.
+        </p>
+      </header>
+
+      <div id="invite-banner" class="invite-banner" hidden>
+        <span class="tag tag-ok">Invite Token Detected</span>
+        <span>Your submission will be marked as a verified peer invite.</span>
+      </div>
+
+      <form id="note-submit-form" class="surface-card form-card" novalidate>
+        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="hidden" name="inviteToken" id="note-invite-token" value="" />
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="note-author">Your Name *</label>
+            <input
+              id="note-author"
+              name="authorName"
+              type="text"
+              required
+              minlength="2"
+              maxlength="120"
+              class="field-input"
+              placeholder="e.g. Sara Mohammadi"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="note-role">Role / Title *</label>
+            <input
+              id="note-role"
+              name="role"
+              type="text"
+              required
+              minlength="2"
+              maxlength="120"
+              class="field-input"
+              placeholder="e.g. Senior Backend Engineer"
+            />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="note-company">Company / Organization *</label>
+            <input
+              id="note-company"
+              name="company"
+              type="text"
+              required
+              minlength="2"
+              maxlength="120"
+              class="field-input"
+              placeholder="e.g. Idekavan / Dobare"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="note-relationship">How We Worked Together *</label>
+            <input
+              id="note-relationship"
+              name="relationship"
+              type="text"
+              required
+              minlength="2"
+              maxlength="160"
+              class="field-input"
+              placeholder="e.g. Reported directly to Aryan (2024–2025)"
+            />
+          </div>
+        </div>
+
+        <div class="form-row-lang">
+          <label class="field-label" for="note-lang">Language</label>
+          <select id="note-lang" name="lang" class="field-select">
+            <option value="en">English (LTR)</option>
+            <option value="fa">فارسی (RTL)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="note-body">Your Note *</label>
+          <textarea
+            id="note-body"
+            name="body"
+            required
+            minlength="10"
+            maxlength="2000"
+            class="field-textarea"
+            rows="6"
+            placeholder="What was it like collaborating, shipping, or debugging together?"
+          ></textarea>
+        </div>
+
+        <TurnstileWidget id="turnstile-note" />
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="note-submit-btn">Submit Peer Note</button>
+          <span class="form-status" id="note-form-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 2.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    text-decoration: none;
+    margin-bottom: 2rem;
+  }
+
+  .back-link:hover {
+    color: var(--ink-display);
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 0.9rem 0 0;
+    font-size: 1rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .invite-banner {
+    margin-bottom: 1.25rem;
+    padding: 0.875rem 1rem;
+    background-color: var(--ok-tint);
+    border: 1px solid rgba(127, 184, 135, 0.35);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--ink-primary);
+  }
+
+  .invite-banner[hidden] {
+    display: none;
+  }
+
+  .form-card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .form-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .form-row-lang {
+    max-width: 14rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .form-status {
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .form-status[data-state="ok"] {
+    color: var(--ok);
+  }
+
+  .form-status[data-state="error"] {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const token = (params.get('token') || params.get('invite') || '').trim();
+  const tokenInput = document.getElementById('note-invite-token') as HTMLInputElement | null;
+  const inviteBanner = document.getElementById('invite-banner');
+
+  if (token && tokenInput) {
+    tokenInput.value = token;
+    inviteBanner?.removeAttribute('hidden');
+  }
+
+  const langSelect = document.getElementById('note-lang') as HTMLSelectElement | null;
+  const bodyEl = document.getElementById('note-body') as HTMLTextAreaElement | null;
+
+  langSelect?.addEventListener('change', () => {
+    if (bodyEl) {
+      bodyEl.dir = langSelect.value === 'fa' ? 'rtl' : 'ltr';
+    }
+  });
+
+  const form = document.getElementById('note-submit-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('note-submit-btn') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('note-form-status');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!submitBtn || !statusEl) return;
+
+    const fd = new FormData(form);
+    const payload = {
+      authorName: String(fd.get('authorName') ?? '').trim(),
+      role: String(fd.get('role') ?? '').trim(),
+      company: String(fd.get('company') ?? '').trim(),
+      relationship: String(fd.get('relationship') ?? '').trim(),
+      lang: (String(fd.get('lang') ?? 'en') === 'fa' ? 'fa' : 'en') as 'en' | 'fa',
+      body: String(fd.get('body') ?? '').trim(),
+      inviteToken: String(fd.get('inviteToken') ?? '').trim() || undefined,
+      turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+      website: String(fd.get('website') ?? ''),
+    };
+
+    submitBtn.disabled = true;
+    statusEl.dataset.state = '';
+    statusEl.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error?.message || 'Submission failed. Please check all required fields.');
+      }
+
+      statusEl.dataset.state = 'ok';
+      statusEl.textContent = 'Thank you — your peer note has been received for moderation.';
+      form.reset();
+    } catch (err) {
+      statusEl.dataset.state = 'error';
+      statusEl.textContent = err instanceof Error ? err.message : 'Something went wrong.';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>

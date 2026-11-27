@@ -1,0 +1,16 @@
+---
+name: "django-signet"
+tagline: "Polymorphic, secure-by-default JWT authentication for Django REST Framework."
+repoUrl: "https://github.com/AryanHamedani/django-signet"
+language: "Python"
+category: "backend"
+highlights:
+  - "httpOnly __Host- / __Secure- cookies with double-submit CSRF plus header realm for mobile and services"
+  - "Mandatory refresh token rotation with RFC 9700 reuse detection"
+  - "SHA-256 hashed refresh tokens at rest with pluggable TokenStore (DB or cache)"
+  - "Full ReadTheDocs documentation"
+featured: true
+order: 1
+---
+
+`django-signet` brings browser-safe cookie authentication and header-based API authentication into a single, opinionated Django REST Framework package. Instead of bolting rotation and CSRF protection onto a bare JWT library, it makes refresh rotation, reuse detection, and hashed token storage the default.

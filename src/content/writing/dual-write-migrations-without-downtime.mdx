@@ -1,0 +1,52 @@
+---
+title: "Dual-Write Migrations Without Stopping Production"
+description: "Practical lessons from moving live Django domains off MongoDB onto PostgreSQL using feature flags, mixed-ID resolvers, and continuous reconciliation."
+pubDate: 2026-11-18
+lang: "en"
+tags:
+  - "django"
+  - "postgresql"
+  - "migrations"
+  - "architecture"
+featured: true
+draft: false
+---
+
+Most database migration write-ups make dual-writes sound like a four-bullet checklist: add the new table, write to both stores, backfill, flip reads. In a live production system where product code keeps shipping every day, the failure modes live almost entirely in the gaps between those four bullets.
+
+After moving core domains of a multi-tenant Django platform from MongoDB to PostgreSQL while keeping availability above 99.9%, here are the practices that actually mattered.
+
+## 1. Migrate by Domain, Never by Whole Database
+
+Attempting to synchronize an entire monolith in one sweep turns every unrelated bug into a blocker for cutover. Instead, isolate one bounded context at a time — a slice of models whose write paths you can enumerate and audit in a single afternoon.
+
+If you cannot list every place a model is mutated, you are not ready to dual-write it yet. Consolidate writes behind explicit service functions first, then attach the feature flag there.
+
+## 2. Treat Feature Flags as Four Explicit States
+
+A single boolean (`USE_POSTGRES`) is too coarse. In practice, every migrating domain moves through four distinct states:
+
+1. `legacy_only`: reads and writes hit the old store.
+2. `dual_write_legacy_read`: writes go to both stores; reads still come from the old store while discrepancies are logged.
+3. `dual_write_new_read`: reads switch to PostgreSQL while writes still mirror to the old store as a fast rollback safety net.
+4. `new_only`: legacy writes stop; cleanup and deletion begin.
+
+Keeping these four transitions explicit lets you roll back reads in seconds without losing newly written rows.
+
+## 3. Plan for Mixed Identifiers From Day One
+
+The most underestimated friction in a MongoDB-to-PostgreSQL cutover is identifier shape. External webhooks, cached client payloads, and queued Celery tasks will continue carrying 24-character hex `ObjectId` strings long after your new tables start issuing integer primary keys.
+
+Put a small, explicit resolver at the boundary of each migrating domain that accepts either identifier format and normalizes it before hitting internal services. Just as importantly, put a removal date on that resolver so it does not become permanent folklore.
+
+## 4. Make Reconciliation Idempotent and Boring
+
+Backfill scripts will be interrupted by deploys, rate limits, or bad historical rows. Design every backfill and verification job so it can be re-run safely over the same range:
+
+- Upsert by stable natural or legacy key.
+- Log exact field-level diffs when the two stores disagree rather than printing generic counts.
+- Run reconciliation *after* dual-writes are already enabled, then run it again right before flipping reads. If drift is not zero, do not flip.
+
+## 5. Schedule Severance Like a Feature
+
+The quietest way a dual-write migration fails is never finishing step four. Once reads are comfortably on PostgreSQL and the rollback window has passed, schedule dedicated cleanup releases to remove legacy write hooks, compatibility shims, and dead collections. Half-retired stores are twice the operational burden for zero value.

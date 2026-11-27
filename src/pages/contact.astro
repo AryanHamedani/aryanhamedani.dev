@@ -1,0 +1,416 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TurnstileWidget from '../components/TurnstileWidget.astro';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Reach out to Aryan Hamedani for backend engineering / technical management roles, architecture consulting, or a quick note."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <span class="eyebrow">Contact</span>
+      <h1 class="page-title">Get in Touch</h1>
+      <p class="page-lead">
+        Pick the intent that fits best so your message lands with the right context. I read every
+        message personally.
+      </p>
+    </header>
+
+    <div class="contact-grid">
+      <form id="contact-form" class="surface-card form-card" novalidate>
+        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <fieldset class="intent-fieldset">
+          <legend class="field-label">Intent *</legend>
+          <div class="intent-options">
+            <label class="intent-option">
+              <input type="radio" name="intent" value="hiring" checked />
+              <span class="intent-box">
+                <span class="intent-title">Hiring</span>
+                <span class="intent-desc">Backend / Tech Lead / Remote role</span>
+              </span>
+            </label>
+            <label class="intent-option">
+              <input type="radio" name="intent" value="consulting" />
+              <span class="intent-box">
+                <span class="intent-title">Consulting</span>
+                <span class="intent-desc">Architecture, migrations, reliability</span>
+              </span>
+            </label>
+            <label class="intent-option">
+              <input type="radio" name="intent" value="hi" />
+              <span class="intent-box">
+                <span class="intent-title">Say Hi</span>
+                <span class="intent-desc">General note or collaboration</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="contact-name">Name *</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              required
+              minlength="2"
+              maxlength="120"
+              class="field-input"
+              placeholder="Your name"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="contact-email">Email *</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              maxlength="254"
+              class="field-input"
+              placeholder="you@company.com"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="contact-company">Company / Team (optional)</label>
+          <input
+            id="contact-company"
+            name="company"
+            type="text"
+            maxlength="120"
+            class="field-input"
+            placeholder="Organization or project name"
+          />
+        </div>
+
+        <div>
+          <label class="field-label" for="contact-message">Message *</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            required
+            minlength="10"
+            maxlength="4000"
+            class="field-textarea"
+            rows="6"
+            placeholder="Share a bit of context — role, system challenge, timeline, or whatever you'd like to discuss."
+          ></textarea>
+        </div>
+
+        <TurnstileWidget id="turnstile-contact" />
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="contact-submit-btn">Send Message</button>
+          <span class="form-status" id="contact-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <aside class="contact-aside">
+        <div class="surface-card aside-card">
+          <span class="eyebrow">Direct Channels</span>
+          <ul class="channel-list">
+            {
+              profile.social.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                  >
+                    <span class="channel-label">{item.label}</span>
+                    <span class="font-mono-meta channel-handle">{item.handle}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="surface-well aside-card">
+          <div class="aside-kv">
+            <span class="font-mono-meta aside-k">Location</span>
+            <span class="aside-v">{profile.location} ({profile.timezone})</span>
+          </div>
+          <div class="aside-kv">
+            <span class="font-mono-meta aside-k">Availability</span>
+            <span class="aside-v">{profile.availability}</span>
+          </div>
+          <div class="aside-kv">
+            <span class="font-mono-meta aside-k">Resume</span>
+            <a href={profile.resumePath} class="aside-link" download>
+              Download PDF ↗
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3.5rem;
+  }
+
+  .page-header {
+    max-width: 680px;
+    margin-bottom: 2.5rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 1.35fr 0.65fr;
+    }
+  }
+
+  .form-card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .intent-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .intent-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+  }
+
+  @media (min-width: 640px) {
+    .intent-options {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .intent-option {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .intent-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intent-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 0.875rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .intent-option input:checked + .intent-box {
+    border-color: var(--accent);
+    background-color: var(--accent-tint);
+  }
+
+  .intent-option input:focus-visible + .intent-box {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .intent-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-display);
+  }
+
+  .intent-desc {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .form-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .form-status {
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .form-status[data-state="ok"] {
+    color: var(--ok);
+  }
+
+  .form-status[data-state="error"] {
+    color: var(--accent);
+  }
+
+  .contact-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .aside-card {
+    padding: 1.375rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .channel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .channel-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background-color 140ms ease;
+  }
+
+  .channel-list a:hover {
+    background-color: var(--bg-elevated);
+  }
+
+  .channel-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-display);
+  }
+
+  .channel-handle {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .aside-kv {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .aside-k {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .aside-v {
+    font-size: 0.875rem;
+    color: var(--ink-primary);
+  }
+
+  .aside-link {
+    font-size: 0.875rem;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    width: fit-content;
+  }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('contact-submit-btn') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('contact-status');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!submitBtn || !statusEl) return;
+
+    const fd = new FormData(form);
+    const payload = {
+      intent: String(fd.get('intent') ?? 'hi') as 'hiring' | 'consulting' | 'hi',
+      name: String(fd.get('name') ?? '').trim(),
+      email: String(fd.get('email') ?? '').trim(),
+      company: String(fd.get('company') ?? '').trim() || undefined,
+      message: String(fd.get('message') ?? '').trim(),
+      turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+      website: String(fd.get('website') ?? ''),
+    };
+
+    submitBtn.disabled = true;
+    statusEl.dataset.state = '';
+    statusEl.textContent = 'Sending…';
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error?.message || 'Could not send message. Please check your inputs.');
+      }
+
+      statusEl.dataset.state = 'ok';
+      statusEl.textContent = 'Message sent — thank you! I will reply by email.';
+      form.reset();
+    } catch (err) {
+      statusEl.dataset.state = 'error';
+      statusEl.textContent = err instanceof Error ? err.message : 'Something went wrong.';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>

@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Working With Aryan"
+  description="Peer notes and reflections from engineers, founders, and teammates who have worked with Aryan Hamedani."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <div class="header-row">
+        <div>
+          <span class="eyebrow">Peer Notes</span>
+          <h1 class="page-title">Working With Aryan</h1>
+        </div>
+        <a href="/notes/submit" class="btn btn-primary">Write a Note</a>
+      </div>
+      <p class="page-lead">
+        First-hand notes from engineers, leads, and teammates I have worked alongside. Every note is
+        reviewed before publication — English and Persian (فارسی) are both welcome.
+      </p>
+    </header>
+
+    <div class="notes-grid" data-notes-list aria-live="polite">
+      <div class="skeleton" style="height: 11rem;"></div>
+      <div class="skeleton" style="height: 11rem;"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3.5rem;
+  }
+
+  .page-header {
+    max-width: 780px;
+    margin-bottom: 2.75rem;
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .notes-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  :global(.note-card) {
+    padding: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  :global(.note-body) {
+    margin: 0;
+    font-size: 0.96875rem;
+    color: var(--ink-primary);
+    line-height: 1.75;
+    white-space: pre-wrap;
+  }
+
+  :global(.note-footer) {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  :global(.note-author) {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--ink-display);
+  }
+
+  :global(.note-role) {
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+    margin-top: 0.125rem;
+  }
+
+  :global(.note-rel) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 0.25rem;
+  }
+
+  :global(.notes-empty) {
+    grid-column: 1 / -1;
+    padding: 2rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--ink-secondary);
+  }
+
+  :global(.notes-empty a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
+
+<script>
+  // Support /notes?invite=<token> or /notes?token=<token> by forwarding directly to /notes/submit
+  const params = new URLSearchParams(window.location.search);
+  const invite = params.get('invite') || params.get('token');
+  if (invite) {
+    window.location.replace(`/notes/submit?token=${encodeURIComponent(invite)}`);
+  }
+
+  interface PublicPeerNote {
+    id: string;
+    authorName: string;
+    role: string;
+    company: string;
+    relationship: string;
+    lang: 'en' | 'fa';
+    body: string;
+    verifiedInvite: boolean;
+    createdAt: string;
+  }
+
+  async function loadNotes() {
+    const listEl = document.querySelector<HTMLElement>('[data-notes-list]');
+    if (!listEl) return;
+
+    try {
+      const res = await fetch('/api/notes', { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = (await res.json()) as { ok: boolean; data?: PublicPeerNote[] };
+      const notes = payload.ok && Array.isArray(payload.data) ? payload.data : [];
+
+      listEl.innerHTML = '';
+      if (notes.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'notes-empty';
+        empty.innerHTML =
+          'No published peer notes yet. If we have worked together, you can <a href="/notes/submit">submit a note here</a>.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      notes.forEach((note) => {
+        const card = document.createElement('article');
+        card.className = 'note-card';
+        if (note.lang === 'fa') {
+          card.dir = 'rtl';
+          card.lang = 'fa';
+        }
+
+        const body = document.createElement('p');
+        body.className = 'note-body';
+        body.textContent = note.body;
+
+        const footer = document.createElement('div');
+        footer.className = 'note-footer';
+
+        const meta = document.createElement('div');
+        const author = document.createElement('div');
+        author.className = 'note-author';
+        author.textContent = note.authorName;
+
+        const role = document.createElement('div');
+        role.className = 'note-role';
+        role.textContent = `${note.role} · ${note.company}`;
+
+        const rel = document.createElement('div');
+        rel.className = 'note-rel';
+        rel.textContent = note.relationship;
+
+        meta.append(author, role, rel);
+        footer.appendChild(meta);
+
+        if (note.verifiedInvite) {
+          const badge = document.createElement('span');
+          badge.className = 'tag tag-ok';
+          badge.dir = 'ltr';
+          badge.textContent = 'Verified Peer';
+          footer.appendChild(badge);
+        }
+
+        card.append(body, footer);
+        listEl.appendChild(card);
+      });
+    } catch {
+      listEl.innerHTML = '';
+      const empty = document.createElement('div');
+      empty.className = 'notes-empty';
+      empty.innerHTML =
+        'Peer notes could not be loaded right now. You can still <a href="/notes/submit">submit a note</a>.';
+      listEl.appendChild(empty);
+    }
+  }
+
+  loadNotes();
+</script>

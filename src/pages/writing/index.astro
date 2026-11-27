@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { estimateReadingTime, formatDate } from '../../lib/format';
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
+);
+
+const hasFa = posts.some((p) => p.data.lang === 'fa');
+---
+
+<BaseLayout
+  title="Writing"
+  description="Technical essays and field notes on backend architecture, databases, reliability, and engineering management — in English and Persian."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <div class="page-header-top">
+        <div>
+          <span class="eyebrow">Essays &amp; Field Notes</span>
+          <h1 class="page-title">Writing</h1>
+        </div>
+        <a href="/rss.xml" class="btn btn-secondary font-mono-meta" style="font-size: 0.75rem;">
+          RSS Feed ↗
+        </a>
+      </div>
+      <p class="page-lead">
+        Long-form notes on backend systems, migrations, engineering teams, and practical craft.
+      </p>
+
+      {hasFa && (
+        <div class="lang-filter" role="tablist" aria-label="Filter posts by language">
+          <button type="button" class="filter-pill is-active" data-lang-filter="all" role="tab" aria-selected="true">
+            All ({posts.length})
+          </button>
+          <button type="button" class="filter-pill" data-lang-filter="en" role="tab" aria-selected="false">
+            English ({posts.filter((p) => p.data.lang === 'en').length})
+          </button>
+          <button type="button" class="filter-pill" data-lang-filter="fa" role="tab" aria-selected="false">
+            فارسی ({posts.filter((p) => p.data.lang === 'fa').length})
+          </button>
+        </div>
+      )}
+    </header>
+
+    <div class="posts-list" data-posts-list>
+      {
+        posts.length === 0 ? (
+          <div class="surface-well empty-state">Essays are being prepared. Check back shortly.</div>
+        ) : (
+          posts.map((post) => {
+            const isRtl = post.data.lang === 'fa';
+            return (
+              <a
+                href={`/writing/${post.id}`}
+                class="surface-card surface-card-interactive post-row"
+                data-post-lang={post.data.lang}
+                dir={isRtl ? 'rtl' : 'ltr'}
+                lang={post.data.lang}
+              >
+                <div class="post-meta font-mono-meta" dir="ltr">
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {formatDate(post.data.pubDate, 'en')}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>{estimateReadingTime(post.body, post.data.lang)}</span>
+                  <span class="tag">{post.data.lang.toUpperCase()}</span>
+                </div>
+
+                <h2 class="post-title">{post.data.title}</h2>
+                <p class="post-desc">{post.data.description}</p>
+
+                {post.data.tags.length > 0 && (
+                  <div class="post-tags" dir="ltr">
+                    {post.data.tags.map((tag) => (
+                      <span class="tag">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </a>
+            );
+          })
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3.5rem;
+  }
+
+  .page-header {
+    max-width: 740px;
+    margin-bottom: 2.5rem;
+  }
+
+  .page-header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .lang-filter {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-pill {
+    padding: 0.375rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink-display);
+    border-color: var(--border-strong);
+  }
+
+  .filter-pill.is-active {
+    color: var(--accent);
+    background-color: var(--accent-tint);
+    border-color: var(--accent-border);
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 780px;
+  }
+
+  .post-row {
+    display: block;
+    padding: 1.5rem;
+    text-decoration: none;
+  }
+
+  .post-row[hidden] {
+    display: none;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.65rem;
+  }
+
+  .post-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink-display);
+  }
+
+  .post-desc {
+    margin: 0.55rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .post-tags {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .empty-state {
+    padding: 2rem;
+    color: var(--ink-muted);
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-lang-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-post-lang]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.langFilter ?? 'all';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      rows.forEach((row) => {
+        if (target === 'all' || row.dataset.postLang === target) {
+          row.removeAttribute('hidden');
+        } else {
+          row.setAttribute('hidden', '');
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,423 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TurnstileWidget from '../components/TurnstileWidget.astro';
+---
+
+<BaseLayout
+  title="Ask / AMA"
+  description="Ask a question, suggest a writing topic, or leave anonymous feedback for Aryan Hamedani."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <span class="eyebrow">Open Channel</span>
+      <h1 class="page-title">Ask, Suggest, or Give Feedback</h1>
+      <p class="page-lead">
+        Ask an engineering or leadership question, suggest an essay topic, or send candid anonymous
+        feedback. Answered public questions appear below.
+      </p>
+    </header>
+
+    <div class="ask-grid">
+      <section aria-labelledby="ask-form-heading">
+        <form id="ask-form" class="surface-card form-card" novalidate>
+          <h2 id="ask-form-heading" class="section-subtitle">Submit a Prompt</h2>
+
+          <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="ask-kind">Kind</label>
+              <select id="ask-kind" name="kind" class="field-select">
+                <option value="ama">AMA Question</option>
+                <option value="topic">Essay / Topic Suggestion</option>
+                <option value="feedback">Feedback (Public or Private)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="ask-lang">Language</label>
+              <select id="ask-lang" name="lang" class="field-select">
+                <option value="en">English (LTR)</option>
+                <option value="fa">فارسی (RTL)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="ask-author">Name (optional — leave blank to stay anonymous)</label>
+            <input
+              id="ask-author"
+              name="authorName"
+              type="text"
+              maxlength="100"
+              class="field-input"
+              placeholder="Anonymous"
+            />
+          </div>
+
+          <div>
+            <label class="field-label" for="ask-body">Message *</label>
+            <textarea
+              id="ask-body"
+              name="body"
+              required
+              minlength="5"
+              maxlength="2000"
+              class="field-textarea"
+              rows="5"
+              placeholder="Ask about backend architecture, migrations, engineering management, Linux tooling, or suggest a post..."
+            ></textarea>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" name="isPublic" checked />
+            <span>Allow publishing this question &amp; my answer on this page</span>
+          </label>
+
+          <TurnstileWidget id="turnstile-ask" />
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="ask-submit-btn">Send</button>
+            <span class="form-status" id="ask-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="qa-heading">
+        <div class="qa-head">
+          <h2 id="qa-heading" class="section-subtitle">Published Q&amp;A &amp; Suggestions</h2>
+          <span class="font-mono-meta qa-count" id="qa-count">Loading…</span>
+        </div>
+
+        <div id="qa-list" class="qa-list" aria-live="polite">
+          <div class="skeleton" style="height: 8rem;"></div>
+          <div class="skeleton" style="height: 8rem;"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3.5rem;
+  }
+
+  .page-header {
+    max-width: 700px;
+    margin-bottom: 2.75rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .ask-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .ask-grid {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .section-subtitle {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .form-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.875rem;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .checkbox-row input {
+    accent-color: var(--accent);
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .form-status {
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .form-status[data-state="ok"] {
+    color: var(--ok);
+  }
+
+  .form-status[data-state="error"] {
+    color: var(--accent);
+  }
+
+  .qa-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .qa-count {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  :global(.qa-card) {
+    padding: 1.375rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  :global(.qa-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.qa-question) {
+    margin: 0;
+    font-size: 0.96875rem;
+    color: var(--ink-display);
+    white-space: pre-wrap;
+    line-height: 1.7;
+  }
+
+  :global(.qa-answer) {
+    padding: 0.875rem 1rem;
+    background-color: var(--bg-sunken);
+    border-inline-start: 2px solid var(--accent);
+    border-radius: var(--radius-sm);
+  }
+
+  :global(.qa-answer-label) {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+
+  :global(.qa-answer-body) {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-primary);
+    white-space: pre-wrap;
+    line-height: 1.7;
+  }
+
+  :global(.qa-empty) {
+    padding: 1.5rem;
+    background-color: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+</style>
+
+<script>
+  interface PublicSuggestion {
+    id: string;
+    kind: 'topic' | 'ama' | 'feedback';
+    authorName: string | null;
+    lang: 'en' | 'fa';
+    body: string;
+    answer: string | null;
+    createdAt: string;
+  }
+
+  const KIND_LABELS: Record<string, string> = {
+    ama: 'AMA',
+    topic: 'Topic',
+    feedback: 'Feedback',
+  };
+
+  const langSelect = document.getElementById('ask-lang') as HTMLSelectElement | null;
+  const bodyEl = document.getElementById('ask-body') as HTMLTextAreaElement | null;
+  langSelect?.addEventListener('change', () => {
+    if (bodyEl) bodyEl.dir = langSelect.value === 'fa' ? 'rtl' : 'ltr';
+  });
+
+  async function loadSuggestions() {
+    const listEl = document.getElementById('qa-list');
+    const countEl = document.getElementById('qa-count');
+    if (!listEl || !countEl) return;
+
+    try {
+      const res = await fetch('/api/suggestions', { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = (await res.json()) as { ok: boolean; data?: PublicSuggestion[] };
+      const items = payload.ok && Array.isArray(payload.data) ? payload.data : [];
+
+      countEl.textContent = items.length === 1 ? '1 published' : `${items.length} published`;
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'qa-empty';
+        empty.textContent = 'No public Q&A entries yet. Send the first question or topic suggestion.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'qa-card';
+        if (item.lang === 'fa') {
+          card.dir = 'rtl';
+          card.lang = 'fa';
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'qa-meta';
+        meta.dir = 'ltr';
+
+        const left = document.createElement('span');
+        left.textContent = `${KIND_LABELS[item.kind] ?? item.kind} · ${item.authorName || 'Anonymous'}`;
+
+        const date = document.createElement('time');
+        date.dateTime = item.createdAt;
+        date.textContent = new Date(item.createdAt).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        });
+
+        meta.append(left, date);
+
+        const q = document.createElement('p');
+        q.className = 'qa-question';
+        q.textContent = item.body;
+
+        card.append(meta, q);
+
+        if (item.answer) {
+          const ans = document.createElement('div');
+          ans.className = 'qa-answer';
+          const lbl = document.createElement('div');
+          lbl.className = 'qa-answer-label';
+          lbl.dir = 'ltr';
+          lbl.textContent = 'Aryan';
+          const ansBody = document.createElement('p');
+          ansBody.className = 'qa-answer-body';
+          ansBody.textContent = item.answer;
+          ans.append(lbl, ansBody);
+          card.appendChild(ans);
+        }
+
+        listEl.appendChild(card);
+      });
+    } catch {
+      countEl.textContent = 'Offline';
+      listEl.innerHTML = '';
+      const empty = document.createElement('div');
+      empty.className = 'qa-empty';
+      empty.textContent = 'Published Q&A could not be loaded right now.';
+      listEl.appendChild(empty);
+    }
+  }
+
+  const form = document.getElementById('ask-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('ask-submit-btn') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('ask-status');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!submitBtn || !statusEl) return;
+
+    const fd = new FormData(form);
+    const payload = {
+      kind: String(fd.get('kind') ?? 'ama') as 'topic' | 'ama' | 'feedback',
+      authorName: String(fd.get('authorName') ?? '').trim() || undefined,
+      lang: (String(fd.get('lang') ?? 'en') === 'fa' ? 'fa' : 'en') as 'en' | 'fa',
+      body: String(fd.get('body') ?? '').trim(),
+      isPublic: fd.get('isPublic') === 'on',
+      turnstileToken: String(fd.get('turnstileToken') ?? '').trim(),
+      website: String(fd.get('website') ?? ''),
+    };
+
+    submitBtn.disabled = true;
+    statusEl.dataset.state = '';
+    statusEl.textContent = 'Sending…';
+
+    try {
+      const res = await fetch('/api/suggestions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error?.message || 'Submission failed. Please check your message.');
+      }
+      statusEl.dataset.state = 'ok';
+      statusEl.textContent = 'Received — thank you for writing in.';
+      form.reset();
+    } catch (err) {
+      statusEl.dataset.state = 'error';
+      statusEl.textContent = err instanceof Error ? err.message : 'Something went wrong.';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  loadSuggestions();
+</script>

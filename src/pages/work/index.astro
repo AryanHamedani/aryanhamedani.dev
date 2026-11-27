@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const workEntries = (await getCollection('work', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<BaseLayout
+  title="Work & Case Studies"
+  description="Production backend systems, Django/PostgreSQL migrations, multi-gateway payments, and Kubernetes operations."
+>
+  <div class="container-editorial page-shell">
+    <header class="page-header">
+      <span class="eyebrow">Production Engineering</span>
+      <h1 class="page-title">Work &amp; Case Studies</h1>
+      <p class="page-lead">
+        Deep dives into real systems built, refactored, and operated under production load —
+        architecture constraints, trade-offs, and measurable outcomes.
+      </p>
+    </header>
+
+    <div class="work-list">
+      {
+        workEntries.length === 0 ? (
+          <div class="surface-well empty-state">
+            Case studies are being prepared. Check back shortly.
+          </div>
+        ) : (
+          workEntries.map((entry, idx) => (
+            <a href={`/work/${entry.id}`} class="surface-card surface-card-interactive work-card">
+              <div class="work-card-top">
+                <span class="font-mono-meta work-index">0{idx + 1}</span>
+                <span class="font-mono-meta work-meta">
+                  {entry.data.company} · {entry.data.period}
+                </span>
+              </div>
+
+              <h2 class="work-card-title">{entry.data.title}</h2>
+              <p class="work-card-summary">{entry.data.summary}</p>
+
+              {entry.data.metrics.length > 0 && (
+                <div class="work-metrics">
+                  {entry.data.metrics.map((metric) => (
+                    <span class="tag tag-accent">{metric}</span>
+                  ))}
+                </div>
+              )}
+
+              {entry.data.stack.length > 0 && (
+                <div class="work-stack">
+                  {entry.data.stack.map((tech) => (
+                    <span class="tag">{tech}</span>
+                  ))}
+                </div>
+              )}
+            </a>
+          ))
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 3.5rem;
+  }
+
+  .page-header {
+    max-width: 680px;
+    margin-bottom: 3rem;
+  }
+
+  .page-title {
+    margin: 0.65rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+  }
+
+  .page-lead {
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    line-height: 1.7;
+  }
+
+  .work-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .work-card {
+    display: block;
+    padding: 1.75rem;
+    text-decoration: none;
+  }
+
+  .work-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .work-index {
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .work-meta {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .work-card-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: var(--ink-display);
+  }
+
+  .work-card-summary {
+    margin: 0.65rem 0 0;
+    font-size: 0.96875rem;
+    color: var(--ink-secondary);
+    max-width: 68ch;
+    line-height: 1.65;
+  }
+
+  .work-metrics {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .work-stack {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .empty-state {
+    padding: 2rem;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+  }
+</style>
