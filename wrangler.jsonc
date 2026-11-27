@@ -3,6 +3,10 @@
   "name": "aryanhamedani-dev",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "aryanhamedani.dev", "custom_domain": true },
+    { "pattern": "www.aryanhamedani.dev", "custom_domain": true }
+  ],
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
