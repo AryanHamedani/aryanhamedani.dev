@@ -100,7 +100,7 @@ import { profile } from '../data/profile';
             maxlength="4000"
             class="field-textarea"
             rows="6"
-            placeholder="Share a bit of context — role, system challenge, timeline, or whatever you'd like to discuss."
+            placeholder="Share some context: role, system challenge, timeline, or whatever you'd like to discuss."
           ></textarea>
         </div>
 
@@ -409,7 +409,7 @@ import { profile } from '../data/profile';
       }
 
       statusEl.dataset.state = 'ok';
-      statusEl.textContent = 'Message sent — thank you! I will reply by email.';
+      statusEl.textContent = 'Message sent. I will reply by email.';
       form.reset();
     } catch (err) {
       statusEl.dataset.state = 'error';

@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
   );
 
   return rss({
-    title: 'Aryan Hamedani — Writing',
+    title: 'Aryan Hamedani | Writing',
     description:
       'Technical essays and field notes on backend architecture, databases, reliability, and engineering management.',
     site: context.site ?? 'https://aryanhamedani.dev',

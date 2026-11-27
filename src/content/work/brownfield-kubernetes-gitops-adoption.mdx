@@ -1,6 +1,6 @@
 ---
 title: "Adopting 54 Drifted Production Kubernetes Workloads into GitOps Without Downtime"
-summary: "Closing the kubectl diff / Argo CD blind spot for hand-edited live fields, solving the Kubernetes $(POD_IP) Secret-expansion trap, and enforcing a trigger-only CI-to-GitOps security boundary across 54 live workloads."
+summary: "Closing the kubectl diff and Argo CD blind spot for hand-edited live fields, solving the Kubernetes $(POD_IP) Secret-expansion trap, and enforcing a trigger-only CI-to-GitOps security boundary across 54 live workloads."
 company: "Idekavan Group"
 role: "Technical Manager & Platform Engineer"
 period: "2026"
@@ -20,31 +20,27 @@ stack:
 draft: false
 ---
 
-Greenfield GitOps tutorials assume your cluster starts empty and Git is already the source of truth. Migrating 54 live production workloads off a managed Kubernetes PaaS into self-managed Argo CD + OpenBao + External Secrets is the opposite problem: **roughly two-thirds of live releases had drifted from their stored Helm state** through months of emergency `kubectl edit`s, manual annotations, and inline command overrides.
+Greenfield GitOps tutorials assume your cluster starts empty and Git is already the source of truth. Migrating 54 live production workloads off a managed Kubernetes PaaS into self-managed Argo CD, OpenBao, and External Secrets is the opposite problem: roughly two-thirds of live releases had drifted from their stored Helm state through months of emergency `kubectl edit`s, manual annotations, and inline command overrides.
 
-Over the course of the migration we documented 70 real-world failure modes and built deterministic verification tooling so every one of the 54 production Applications landed `Synced` and `Healthy` with zero downtime and zero silent regressions. Four failure modes stood out as genuinely non-obvious.
+During the migration we documented 70 real-world failure modes and wrote deterministic verification tools so all 54 production Applications landed `Synced` and `Healthy` with zero downtime and zero silent regressions. Four failure modes stood out.
 
----
+## 1. The `kubectl diff` and Argo CD blind spot for live-only fields
 
-## 1. The `kubectl diff` / Argo CD Blind Spot for Live-Only Fields
+### How the blind spot works
 
-### The trap
+Before syncing a brownfield Deployment with Argo CD, the usual safety check is running `kubectl diff` (or checking Argo CD's diff view). An empty diff looks safe to adopt, but it is not. Both `kubectl diff` and Argo CD use three-way merge semantics driven by the `kubectl.kubernetes.io/last-applied-configuration` annotation. When a workload was previously managed by a PaaS or edited by hand without `kubectl apply`:
 
-Before syncing a brownfield Deployment with Argo CD, the natural safety check is running `kubectl diff` (or inspecting Argo CD's diff view). If the diff is empty, it looks safe to adopt.
+- Fields present only on the live object (extra volumes, volumeMounts, custom annotations, sidecar flags) do not show up in the diff.
+- Once you sync and record `last-applied-configuration` (or enable server-side/prune semantics), Argo CD treats its own manifest as authoritative and silently deletes those live-only fields.
 
-**It isn't.** Both `kubectl diff` and Argo CD use three-way merge semantics driven by the `kubectl.kubernetes.io/last-applied-configuration` annotation. When a workload was previously managed by a PaaS or edited by hand without `kubectl apply`:
+We caught this in staging when an apparently clean sync stripped a hand-added nginx logging ConfigMap mount from a live pod.
 
-- Fields present *only* on the live object (extra volumes, volumeMounts, custom annotations, sidecar flags) do **not** show up in the diff.
-- The moment you sync and record `last-applied-configuration` (or enable server-side/prune semantics), Argo CD treats its own manifest as authoritative and **silently deletes** those live-only fields.
-
-We caught this in staging when an apparently "clean" sync stripped a hand-added nginx logging ConfigMap mount from a live pod.
-
-### The invariant: bidirectional structural comparison
+### Bidirectional structural comparison
 
 We built `check-live-only.py`, a bidirectional live-vs-Git comparator that:
 
-- Walks both the live Kubernetes object and the rendered Git manifest to report *every* live-only field—ignoring only cluster-managed noise (`resourceVersion`, `uid`, `generation`, controller status).
-- Normalizes Kubernetes resource quantities semantically (`2000M == 2G`, `500m == 0.5`) so formatting differences don't hide real drift.
+- Walks both the live Kubernetes object and the rendered Git manifest to report every live-only field, ignoring only cluster-managed noise (`resourceVersion`, `uid`, `generation`, controller status).
+- Normalizes Kubernetes resource quantities semantically (`2000M == 2G`, `500m == 0.5`) so formatting differences do not hide real drift.
 - Expands `envFrom` Secret keys (by key name only, never printing values) to verify that no environment variable disappears when migrating from inline `env:` to `ExternalSecret`.
 
 Every workload followed a strict 4-step adoption protocol:
@@ -56,19 +52,15 @@ Every workload followed a strict 4-step adoption protocol:
 4. strict check again (prove live object did not lose any field)
 ```
 
----
+## 2. The Kubernetes `$(POD_IP)` Secret-expansion trap and inline command secrets
 
-## 2. The Kubernetes `$(POD_IP)` Secret-Expansion Trap & Inline Command Secrets
-
-### Trap A: `$(POD_IP)` breaks when moved into a Secret
+### `$(POD_IP)` breaks when moved into a Secret
 
 Several Django workloads configured `DJANGO_ALLOWED_HOSTS` with `$(POD_IP)` so kubelet HTTP liveness/readiness probes (which connect to the pod's IP) would pass `ALLOWED_HOSTS` validation.
 
-When we migrated environment variables from literal `env:` entries into OpenBao + `ExternalSecret` (`envFrom`), health probes immediately failed with `400 Bad Request`.
+When we migrated environment variables from literal `env:` entries into OpenBao and `ExternalSecret` (`envFrom`), health probes immediately failed with `400 Bad Request`. Kubernetes performs dependent environment-variable expansion (`$(VAR_NAME)`) only on literal `env[].value` strings. Values sourced via `envFrom` or `valueFrom.secretKeyRef` are injected verbatim, so the container received the literal 9-character string `"$(POD_IP)"` instead of its IP address.
 
-**Why:** Kubernetes performs dependent environment-variable expansion (`$(VAR_NAME)`) **only on literal `env[].value` strings**. Values sourced via `envFrom` or `valueFrom.secretKeyRef` are injected verbatim—the container received the literal 9-character string `"$(POD_IP)"` instead of its IP address.
-
-### Trap B: 25 hidden inline `exec env` secrets
+### 25 hidden inline `exec env` secrets
 
 Inspecting `containers[].env` was not enough to find all secrets. Across the fleet, 25 workloads had container startup commands of the form:
 
@@ -76,30 +68,27 @@ Inspecting `containers[].env` was not enough to find all secrets. Across the fle
 exec env DB_PASSWORD=... BROKER_URL=... gunicorn ...
 ```
 
-These overrides were completely invisible to `env:`-only exporters and would have either leaked into Git inside `command:`/`args:` or silently overridden the new OpenBao-backed secrets.
+These overrides were invisible to `env:`-only exporters and would have either leaked into Git inside `command:`/`args:` or silently overridden the new OpenBao-backed secrets.
 
-### The fix: fail-closed export tooling
+### Fail-closed export tooling
 
 We built `export-app.py` with fail-closed guards:
 
-- **Refuses to export** any workload containing `$(...)` variable references until those specific keys are explicitly pinned with `--literal=NAME` so they stay in literal `env:` while all other secrets move to `ExternalSecret`.
-- **Automatically parses and lifts** `[exec] env KEY=VAL ...` prefixes out of container `command`/`args` into OpenBao.
-- **Scans rendered ConfigMaps and Helm values** for leaked credentials (such as broker URLs with embedded passwords) before writing any file to the GitOps repo.
+- Refuses to export any workload containing `$(...)` variable references until those specific keys are explicitly pinned with `--literal=NAME` so they stay in literal `env:` while all other secrets move to `ExternalSecret`.
+- Parses and lifts `[exec] env KEY=VAL ...` prefixes out of container `command`/`args` into OpenBao.
+- Scans rendered ConfigMaps and Helm values for leaked credentials (such as broker URLs with embedded passwords) before writing any file to the GitOps repo.
 
----
+## 3. Reloader and Argo CD drift loops, plus the OpenBao HA Service trap
 
-## 3. Reloader ↔ Argo CD Drift Loops and the OpenBao HA Service Trap
+Two infrastructure-level loops only appeared once workloads were running under live secret rotation.
 
-Two infrastructure-level loops only appeared once workloads were running under live secret rotation:
+First, Stakater Reloader triggers rolling restarts when a Secret changes by mutating a hash annotation on the Deployment's pod template. Argo CD immediately sees the mutated annotation as out-of-sync drift and reverts it (or re-triggers syncs). We fixed this by configuring Reloader's `annotations` strategy alongside targeted `ignoreDifferences` on the Reloader-owned annotation path so secret reloads do not fight Argo CD reconciliation.
 
-- **Reloader ↔ Argo CD drift loop:** Stakater Reloader triggers rolling restarts when a Secret changes by mutating a hash annotation on the Deployment's pod template. Argo CD immediately sees the mutated annotation as out-of-sync drift and reverts it (or re-triggers syncs). Fix: configured Reloader's `annotations` strategy paired with targeted `ignoreDifferences` on the Reloader-owned annotation path so secret reloads never fight Argo CD reconciliation.
-- **OpenBao HA Service trap:** Our `SecretStore` and nightly snapshot jobs initially pointed at OpenBao's default Kubernetes Service, which load-balances across all pods—including unready/standby replicas. During pod restarts or leader elections, **50% of External Secrets logins failed**. Fix: pointed both `SecretStore` and backup jobs exclusively at OpenBao's leader-only `openbao-active` Service over TLS verified against our internal CA.
+Second, our `SecretStore` and nightly snapshot jobs initially pointed at OpenBao's default Kubernetes Service, which load-balances across all pods, including unready and standby replicas. During pod restarts or leader elections, 50% of External Secrets logins failed. Pointing both `SecretStore` and backup jobs exclusively at OpenBao's leader-only `openbao-active` Service over TLS (verified against our internal CA) eliminated those failures.
 
----
+## 4. Replacing repo-wide CI push tokens with a trigger-only allowlist
 
-## 4. Replacing Repo-Wide CI Push Tokens with a Trigger-Only Allowlist
-
-The default GitOps CI pattern gives every application repository a write token to push image-tag bumps directly to the GitOps repository. Across 54 workloads, that creates a massive blast radius: **a compromised or misconfigured staging pipeline in any repo holds write access to every production manifest.**
+The default GitOps CI pattern gives every application repository a write token to push image-tag bumps directly to the GitOps repository. Across 54 workloads, a compromised or misconfigured staging pipeline in any repo holds write access to every production manifest.
 
 We replaced shared push tokens with a two-sided least-privilege boundary:
 
@@ -114,12 +103,10 @@ GitOps Repo Pipeline (trusted)
   └─ commits using an internal bot token scoped solely to the GitOps repo
 ```
 
-Application pipelines can request a deployment *only* for the exact `(namespace, app)` pairs mapped to their project and branch in the reviewed allowlist. No application repo ever holds Git write credentials to cluster state.
-
----
+Application pipelines can request a deployment only for the exact `(namespace, app)` pairs mapped to their project and branch in the reviewed allowlist. No application repo holds Git write credentials to cluster state.
 
 ## Takeaways
 
-- **Never trust a clean `kubectl diff` during brownfield GitOps adoption.** Compare the full live object structurally against your rendered Git manifest before `last-applied-configuration` is written.
-- **Kubernetes only expands `$(POD_IP)` in literal `env[].value` fields**, never in `envFrom` or `secretKeyRef`. Keep downward-API-dependent variables literal and fail closed in migration tooling.
-- **Always point Vault/OpenBao `SecretStore`s at the leader-only `-active` Service** in HA clusters, and never hand application CI pipelines direct write tokens to your GitOps repository.
+- Do not trust a clean `kubectl diff` during brownfield GitOps adoption. Compare the full live object structurally against your rendered Git manifest before `last-applied-configuration` is written.
+- Kubernetes only expands `$(POD_IP)` in literal `env[].value` fields, never in `envFrom` or `secretKeyRef`. Keep downward-API-dependent variables literal and fail closed in migration tooling.
+- Point Vault/OpenBao `SecretStore`s at the leader-only `-active` Service in HA clusters, and keep GitOps write credentials out of application CI pipelines.

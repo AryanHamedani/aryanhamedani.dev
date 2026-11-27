@@ -12,40 +12,30 @@ featured: true
 draft: false
 ---
 
-Drawing `N` uniformly random rows from a 110-million-row PostgreSQL audience table sounds like a solved problem—until the filter matches 77% of the table (~85M rows) and every textbook answer either times out or silently biases the sample.
+Drawing `N` uniformly random rows from a 110-million-row PostgreSQL audience table sounds straightforward until the filter matches 77% of the table (~85M rows) and the standard answers either time out or bias the sample.
 
-Here is why the two standard PostgreSQL approaches failed in production, and the zero-migration algorithm that replaced them.
-
----
-
-## Why `ORDER BY random() LIMIT N` Strands Jobs
+## Why `ORDER BY random() LIMIT N` strands jobs
 
 When a filter matches ~85M out of 110M rows (~77% selectivity), PostgreSQL rightly ignores secondary indexes and chooses a sequential scan. Adding `ORDER BY random() LIMIT 10000` forces a full-pool top-K heap sort across all 85 million qualifying rows.
 
-In production, that query ran **>270 seconds** (on top of a **174-second** pre-send `.count()` check). Combined with `statement_timeout = 0` and claiming the job `APPROVED → RUNNING` *before* materializing the audience, workers stranded campaigns indefinitely.
+In production, that query ran over 270 seconds on top of a 174-second pre-send `.count()` check. Combined with `statement_timeout = 0` and claiming the job `APPROVED -> RUNNING` before materializing the audience, workers stranded campaigns indefinitely.
 
-Adding more indexes does not help: at 77% selectivity, an index scan is strictly slower than a sequential scan, and you still have to evaluate `random()` across every matching row.
+Adding more indexes does not help: at 77% selectivity, an index scan is slower than a sequential scan, and PostgreSQL still has to evaluate `random()` across every matching row.
 
----
+## Why `TABLESAMPLE SYSTEM` is fast and wrong on clustered heaps
 
-## Why `TABLESAMPLE SYSTEM` Is Fast—and Silently Wrong
+The standard PostgreSQL advice for large-table sampling is `TABLESAMPLE SYSTEM (p)`, which samples random 8 KB heap pages instead of scanning every row. It returned in ~0.5 seconds, but it broke statistical uniformity.
 
-The standard PostgreSQL advice for large-table sampling is `TABLESAMPLE SYSTEM (p)`, which samples random 8 KB heap pages instead of scanning every row. It returned in **~0.5 seconds**.
+Because the contact table had been bulk-loaded and appended over time by source batch, physical heap pages were heavily clustered by telecom carrier prefix. Sampling whole 8 KB pages pulled entire blocks of one carrier at a time. Measured against a true uniform sample, `TABLESAMPLE SYSTEM` produced a total-variation distance (TVD) of 0.53, with one carrier prefix over-sampled more than 3x (13.8% vs. 4.4% uniform).
 
-It also **destroyed statistical uniformity**.
+`TABLESAMPLE BERNOULLI` avoids block clustering, but reads every page of the 110M-row table, putting us back on a full sequential scan.
 
-Because the contact table had been bulk-loaded and appended over time by source batch, physical heap pages were heavily clustered by telecom carrier prefix. Sampling whole 8 KB pages meant pulling entire blocks of one carrier at a time. When we measured the empirical distribution against a true uniform sample, `TABLESAMPLE SYSTEM` produced a **total-variation distance (TVD) of 0.53**—with one carrier prefix over-sampled more than **3×** (**13.8% vs. 4.4% uniform**).
+## Fix: `generate_series` random-PK probing with adaptive overdraw
 
-`TABLESAMPLE BERNOULLI` avoids block clustering, but reads every single page of the 110M-row table—bringing us right back to a full sequential scan.
+To get row-level uniformity in seconds without a schema migration or auxiliary sampling index, we switched to random primary-key probing inside PostgreSQL (`_sample_by_random_pk`):
 
----
-
-## The Fix: `generate_series` Random-PK Probing + Adaptive Overdraw
-
-To get true row-level uniformity in seconds without a schema migration or auxiliary sampling index, we switched to **random primary-key probing inside PostgreSQL** (`_sample_by_random_pk`):
-
-1. **O(1) PK bounds:** Read `(MIN(id), MAX(id))` using the primary-key B-tree index. If `span < 4 * count`, skip the fast path immediately—the table or range is small enough that exact sorting is already cheap.
-2. **In-database candidate generation:** Generate `k` uniform random candidate IDs *inside PostgreSQL* via `generate_series(1, k)` and feed them directly into an index semi-join with `LIMIT`:
+1. Read `(MIN(id), MAX(id))` in O(1) using the primary-key B-tree index. If `span < 4 * count`, skip the fast path immediately because the table or range is small enough that exact sorting is already cheap.
+2. Generate `k` uniform random candidate IDs inside PostgreSQL via `generate_series(1, k)` and feed them directly into an index semi-join with `LIMIT`:
 
 ```sql
 SELECT id, phone
@@ -58,18 +48,14 @@ WHERE <audience predicates>
 LIMIT %s;
 ```
 
-Because `RANDOM()` is `VOLATILE`, PostgreSQL evaluates it once per generated row. The planner turns this into a **PK index probe / semi-join** that short-circuits as soon as `LIMIT` matching rows are found—with zero huge ID list serialized over the wire from the application.
+Because `RANDOM()` is `VOLATILE`, PostgreSQL evaluates it once per generated row. The planner turns this into a PK index probe / semi-join that short-circuits as soon as `LIMIT` matching rows are found, with no large ID list serialized over the wire from the application.
 
-3. **Adaptive overdraw with a hard draw budget:**
-   - Round 1 probes `k = ceil(need * 1.5)` candidate IDs.
-   - If fewer than `need` rows match (because of PK gaps or filter selectivity), subsequent rounds estimate the empirical match rate and draw `ceil(remaining / observed_rate * 1.3)`, capped at **40,000 candidates per query** and **150,000 total draws**.
-4. **Bounded-cost exact fallback:** If a narrow or sparse audience exhausts the 150k draw budget, the code falls back cleanly to exact `COUNT(*) + ORDER BY random()`. By construction, any audience sparse enough to exhaust 150k uniform probes is small enough that the exact fallback is cheap—and it gives us the exact `available` count required to raise an accurate insufficient-audience error.
-5. **Final shuffle before truncation:** Because index probes return rows in PK/probe order, we shuffle the deduplicated result set in memory before slicing to `count` to eliminate any positional bias.
+3. Use adaptive overdraw with a hard draw budget. Round 1 probes `k = ceil(need * 1.5)` candidate IDs. If fewer than `need` rows match (because of PK gaps or filter selectivity), subsequent rounds estimate the empirical match rate and draw `ceil(remaining / observed_rate * 1.3)`, capped at 40,000 candidates per query and 150,000 total draws.
+4. Fall back to exact `COUNT(*) + ORDER BY random()` if a narrow or sparse audience exhausts the 150k draw budget. Any audience sparse enough to exhaust 150k uniform probes is small enough that the exact fallback is cheap, and it provides the exact `available` count needed to raise an accurate insufficient-audience error.
+5. Shuffle the deduplicated result set in memory before slicing to `count` so PK/probe ordering does not introduce positional bias.
 
----
+## Production result
 
-## Production Result
-
-- **10,000 distinct uniform rows in 1 query (~17 seconds)** vs. **>270s timeout + 174s `.count()`**.
-- **True row-level uniformity** across carrier prefixes (zero heap-clustering bias).
-- **Zero schema changes, zero extra indexes, and safe degradation** on sparse filters via the bounded exact fallback.
+- 10,000 distinct uniform rows in 1 query (~17 seconds) vs. >270s timeout plus 174s `.count()`.
+- Row-level uniformity across carrier prefixes with no heap-clustering bias.
+- Zero schema changes, zero extra indexes, and bounded fallback cost on sparse filters.

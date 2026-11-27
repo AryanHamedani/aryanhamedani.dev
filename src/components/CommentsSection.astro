@@ -336,7 +336,7 @@ const { slug } = Astro.props;
           throw new Error(data.error?.message || 'Could not submit comment. Please check your inputs.');
         }
         statusEl.dataset.state = 'ok';
-        statusEl.textContent = 'Received — your comment is queued for moderation.';
+        statusEl.textContent = 'Received. Your comment is queued for moderation.';
         form.reset();
       } catch (err) {
         statusEl.dataset.state = 'error';

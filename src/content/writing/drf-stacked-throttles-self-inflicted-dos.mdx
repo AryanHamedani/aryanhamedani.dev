@@ -1,6 +1,6 @@
 ---
 title: "Why Stacking Shared and Per-Actor DRF Throttles Causes Self-Inflicted DoS"
-description: "How Django REST Framework's APIView.check_throttles() drains shared rate-limit buckets even when a stricter per-IP or per-phone throttle rejects the request—and the two-phase post-send fix."
+description: "How Django REST Framework's APIView.check_throttles() drains shared rate-limit buckets even when a stricter per-IP or per-phone throttle rejects the request, and the two-phase post-send fix."
 pubDate: 2026-11-26
 lang: "en"
 tags:
@@ -12,7 +12,7 @@ featured: false
 draft: false
 ---
 
-On an OTP login endpoint, stacking multiple rate limits in Django REST Framework looks like textbook defense in depth:
+On an OTP login endpoint, stacking multiple rate limits in Django REST Framework looks like standard defense in depth:
 
 ```python
 class RequestOTPView(APIView):
@@ -23,13 +23,11 @@ class RequestOTPView(APIView):
     ]
 ```
 
-In production, this exact configuration let a single abusive client lock out **every legitimate customer on a storefront**—even while the per-IP and per-phone throttles were actively rejecting the attacker's requests.
+In production, this exact configuration let a single abusive client lock out every legitimate customer on a storefront, even while the per-IP and per-phone throttles were actively rejecting the attacker's requests.
 
----
+## What `APIView.check_throttles()` does
 
-## What `APIView.check_throttles()` Actually Does
-
-Look at how DRF evaluates `throttle_classes`:
+DRF evaluates `throttle_classes` in a loop:
 
 ```python
 def check_throttles(self, request):
@@ -42,12 +40,12 @@ def check_throttles(self, request):
         self.throttled(request, duration)
 ```
 
-Two details here combine into a footgun:
+Two details combine into a bug:
 
-1. **DRF does not short-circuit.** It evaluates *every* throttle in `throttle_classes` so it can compute the maximum `Retry-After` duration across all failing throttles.
-2. **`SimpleRateThrottle.allow_request()` mutates state on pass.** When `allow_request()` returns `True`, it immediately calls `throttle_success()`, appending the current timestamp to the cache bucket—*without knowing whether a previous or subsequent throttle in the list rejected the request*.
+1. DRF does not short-circuit. It evaluates every throttle in `throttle_classes` so it can compute the maximum `Retry-After` duration across all failing throttles.
+2. `SimpleRateThrottle.allow_request()` mutates state on pass. When `allow_request()` returns `True`, it immediately calls `throttle_success()`, appending the current timestamp to the cache bucket without knowing whether a previous or subsequent throttle in the list rejected the request.
 
-Walk through what happens when a bot hammers a single storefront's OTP endpoint from one IP:
+When a bot hammers a single storefront's OTP endpoint from one IP, the sequence plays out like this:
 
 ```text
 Request 1..5  : PerIP PASS, PerPhone PASS/FAIL, PerTenant PASS (+5 hits)
@@ -57,20 +55,18 @@ Request 21    : Legitimate customer from a clean IP arrives
                 → PerTenant bucket is at 20/20 → 429 Too Many Requests!
 ```
 
-Every rejected spam request still drained the shared `PerTenantOTPThrottle` bucket. Even reordering `throttle_classes` does not fix it, because `check_throttles()` iterates the entire list regardless of earlier failures.
+Every rejected spam request still drained the shared `PerTenantOTPThrottle` bucket. Reordering `throttle_classes` does not help, because `check_throttles()` iterates the entire list regardless of earlier failures.
 
----
-
-## The Fix: Decouple Admission Check from Cost-Bearing Budget Consumption
+## Fix: decouple admission check from budget consumption
 
 Per-actor throttles (`PerIP`, `PerPhone`) are fine in `throttle_classes`: if an attacker burns their own IP or phone bucket on rejected requests, they only hurt themselves.
 
-A **shared, cost-bearing quota** (like a per-tenant hourly SMS cap) must never be decremented by a request that was rejected—whether by another throttle, serializer validation, or an upstream error.
+A shared, cost-bearing quota (like a per-tenant hourly SMS cap) must never be decremented by a request that was rejected by another throttle, serializer validation, or an upstream error.
 
-We pulled `PerTenantOTPThrottle` out of `throttle_classes` and split it into two explicit operations around the actual SMS dispatch:
+We pulled `PerTenantOTPThrottle` out of `throttle_classes` and split it into two explicit operations around the SMS dispatch:
 
-1. **Read-only pre-check** inside the view/service (after DRF throttles and payload validation succeed): verify the tenant still has remaining SMS budget without mutating the counter.
-2. **Post-send `record_send()`:** increment the tenant's sliding window *only* when the SMS dispatch is actually accepted/sent.
+1. A read-only pre-check inside the view/service (after DRF throttles and payload validation succeed) to verify the tenant still has remaining SMS budget without mutating the counter.
+2. A post-send `record_send()` call that increments the tenant's sliding window only when the SMS dispatch is accepted and sent.
 
 ```python
 # 1. Per-actor throttles stay in throttle_classes (self-contained blast radius)
@@ -91,8 +87,6 @@ class RequestOTPView(APIView):
         return Response(status=status.HTTP_202_ACCEPTED)
 ```
 
----
+## Rule of thumb
 
-## Rule of Thumb
-
-Never put a **shared multi-user bucket** in DRF's `throttle_classes` alongside per-actor throttles. Because `APIView.check_throttles()` evaluates every throttle without short-circuiting and `SimpleRateThrottle` writes on pass, any rejected attacker can drain a shared bucket to zero. Keep per-actor limits in `throttle_classes`, and account for shared cost-bearing budgets only after validation—or better yet, after the side effect actually occurs.
+Do not put a shared multi-user bucket in DRF's `throttle_classes` alongside per-actor throttles. Because `APIView.check_throttles()` evaluates every throttle without short-circuiting and `SimpleRateThrottle` writes on pass, any rejected attacker can drain a shared bucket to zero. Keep per-actor limits in `throttle_classes`, and charge shared cost-bearing budgets only after validation, or after the side effect occurs.

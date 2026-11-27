@@ -15,7 +15,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
         <span class="eyebrow">~/notes/submit</span>
         <h1 class="page-title">Write a Peer Note</h1>
         <p class="page-lead">
-          Worked with me on a team, project, or mentorship cohort? Share a short, honest note. All
+          Worked with me on a team, project, or mentorship cohort? Share a short note. All
           submissions are reviewed before appearing publicly.
         </p>
       </header>
@@ -82,7 +82,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
               minlength="2"
               maxlength="160"
               class="field-input"
-              placeholder="e.g. Reported directly to Aryan (2024–2025)"
+              placeholder="e.g. Reported directly to Aryan (2024-2025)"
             />
           </div>
         </div>
@@ -254,7 +254,7 @@ import TurnstileWidget from '../../components/TurnstileWidget.astro';
       }
 
       statusEl.dataset.state = 'ok';
-      statusEl.textContent = 'Thank you — your peer note has been received for moderation.';
+      statusEl.textContent = 'Thank you. Your peer note has been received for moderation.';
       form.reset();
     } catch (err) {
       statusEl.dataset.state = 'error';

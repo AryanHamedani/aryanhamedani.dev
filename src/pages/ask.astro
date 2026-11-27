@@ -34,7 +34,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
           </div>
 
           <div>
-            <label class="field-label" for="ask-author">Name (optional — leave blank to stay anonymous)</label>
+            <label class="field-label" for="ask-author">Name (optional; leave blank to stay anonymous)</label>
             <input
               id="ask-author"
               name="authorName"
@@ -382,7 +382,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
         throw new Error(data.error?.message || 'Submission failed. Please check your message.');
       }
       statusEl.dataset.state = 'ok';
-      statusEl.textContent = 'Received — thank you for writing in.';
+      statusEl.textContent = 'Received. Thank you for writing in.';
       form.reset();
     } catch (err) {
       statusEl.dataset.state = 'error';

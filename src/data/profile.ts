@@ -92,15 +92,15 @@ export const profile: Profile = {
   resumePath: '/assets/Aryan-Hamedani-Resume.pdf',
   siteUrl: 'https://aryanhamedani.dev',
   bio: [
-    'I build and operate backend systems that have to stay dependable while the product, data model, and engineering team change underneath them.',
-    'At Idekavan, I lead the engineering team behind Dobare — a multi-tenant customer-loyalty platform for Iranian SMBs — and spend my time split between hands-on architecture, production reliability, mentoring, and working with product and executive stakeholders on technical priorities and unit economics.',
-    'Most of my work sits in Python (Django, DRF, FastAPI, Celery), Go, PostgreSQL, Kafka, and Kubernetes. Alongside traditional systems engineering, I practice agent-accelerated development—multi-agent parallel orchestration, isolated git worktrees, MCP tooling, and verification-first review loops—to ship high-rigor systems faster without lowering the engineering bar.',
+    'I build and operate backend systems that have to stay reliable while the product, data model, and team change underneath them.',
+    'At Idekavan, I lead the engineering team behind Dobare, a multi-tenant customer-loyalty platform for Iranian SMBs. My time splits between hands-on architecture, production reliability, mentoring, and working with product and leadership on technical priorities and unit economics.',
+    'Most of my work is in Python (Django, DRF, FastAPI, Celery), Go, PostgreSQL, Kafka, and Kubernetes. I also use agent-accelerated workflows (multi-agent parallel orchestration, isolated git worktrees, MCP tooling, and verification-first review loops) to ship faster without dropping engineering rigor.',
   ],
   personalNote: {
     title: 'Tehran & Shadow',
     paragraphs: [
-      'I work from Tehran, usually with a quiet terminal, a dark-mode editor calibrated for long sessions, and Shadow — my cat and resident supervisor — claiming whichever spot in the room catches the best light.',
-      'Between production systems, I care about the small ergonomics that make daily computing calmer: honest system monitors, offline utilities, and color palettes that do not fight your eyes at 2 a.m.',
+      'I work from Tehran with a terminal, a dark-mode editor tuned for long sessions, and Shadow (my cat and resident supervisor) claiming whichever spot in the room gets the best light.',
+      'Outside production work, I like small tools that keep daily computing simple: low-overhead system monitors, offline utilities, and dark color palettes that stay easy on the eyes at 2 a.m.',
     ],
   },
   social: [
@@ -159,33 +159,33 @@ export const profile: Profile = {
       organization: 'Idekavan Group (Dobare)',
       organizationUrl: 'https://idekavan.com',
       role: 'Technical Manager & Backend Engineer',
-      period: 'Aug 2023 – Present',
+      period: 'Aug 2023 - Present',
       location: 'Tehran, Iran',
       summary:
         'Leading a four-person engineering team building Dobare, a multi-tenant customer-loyalty SaaS (automated SMS campaigns, segmentation, cashback/referral workflows, and POS/WordPress integrations), plus reliability work on shared messaging infrastructure.',
       progression: [
-        { role: 'Technical Manager & Backend Engineer', period: 'Mar 2024 – Present' },
-        { role: 'Backend Developer', period: 'Aug 2023 – Feb 2024' },
+        { role: 'Technical Manager & Backend Engineer', period: 'Mar 2024 - Present' },
+        { role: 'Backend Developer', period: 'Aug 2023 - Feb 2024' },
       ],
       highlights: [
-        'Refactored a brownfield Django monolith in production into ~80 bounded-context apps with isolated Celery queues across ~45 Kubernetes pods, completing a live MongoDB → PostgreSQL cutover above 99.9% availability.',
+        'Refactored a brownfield Django monolith in production into ~80 bounded-context apps with isolated Celery queues across ~45 Kubernetes pods, completing a live MongoDB to PostgreSQL cutover above 99.9% availability.',
         'Designed a single domain payment interface unifying nine Iranian payment gateways with verification registries and unique pending-intent constraints.',
-        'Hardened the cross-product Go / Kafka messaging service with deferred webhook reconciliation, per-provider queue and transport isolation, and targeted caching (85–95% lower analytic-store query load).',
-        'Built an internal Kubernetes cost-allocation tool reconciling Prometheus/Grafana pod metrics against infrastructure invoices, informing optimizations associated with ~30% lower cluster resource consumption.',
+        'Hardened the cross-product Go / Kafka messaging service with deferred webhook reconciliation, per-provider queue and transport isolation, and targeted caching (85-95% lower analytic-store query load).',
+        'Built an internal Kubernetes cost-allocation tool reconciling Prometheus/Grafana pod metrics against infrastructure invoices, guiding optimizations that cut cluster resource consumption by ~30%.',
         'Shipped the public Dobare WordPress / WooCommerce plugin (PHP, Composer, Gutenberg block, REST controllers) connecting ~300 active merchant sites.',
-        'Hired three engineers, established code-review and observability standards, and partner with leadership on roadmap trade-offs and product unit economics.',
+        'Hired three engineers, established code-review and observability standards, and work with leadership on roadmap trade-offs and product unit economics.',
       ],
     },
     {
       organization: 'Idekavan Group',
       organizationUrl: 'https://idekavan.com',
       role: 'Software Engineering Intern',
-      period: 'Jun 2023 – Aug 2023',
+      period: 'Jun 2023 - Aug 2023',
       location: 'Tehran, Iran',
       summary:
-        'Joined under direct CTO mentorship to sharpen backend fundamentals — architecture, SDLC, query optimization, async patterns, and DevOps tooling — before moving full-time onto Dobare.',
+        'Joined under direct CTO mentorship to work on backend fundamentals (architecture, SDLC, query optimization, async patterns, and DevOps tooling) before moving full-time onto Dobare.',
       highlights: [
-        'Worked through production-grade Django architecture, SQL performance analysis, async worker patterns, and CI/CD workflows.',
+        'Worked on production Django architecture, SQL performance analysis, async worker patterns, and CI/CD workflows.',
         'Transitioned into a full-time Backend Developer role on Dobare after three months.',
       ],
     },
@@ -193,7 +193,7 @@ export const profile: Profile = {
       organization: 'Ettesal Yekparcheh (Video Cake)',
       organizationUrl: 'https://videocake.ir',
       role: 'Backend Developer',
-      period: 'Mar 2023 – May 2023',
+      period: 'Mar 2023 - May 2023',
       location: 'Tehran, Iran',
       summary:
         'Backend developer on a Django-based video conferencing platform deployed for large organizations and government bodies.',
@@ -205,7 +205,7 @@ export const profile: Profile = {
       organization: 'Maktab Sharif',
       organizationUrl: 'https://maktabsharif.ir',
       role: 'Teaching Assistant & Lecturer',
-      period: 'Jan 2023 – Nov 2023',
+      period: 'Jan 2023 - Nov 2023',
       location: 'Tehran, Iran',
       summary:
         'Taught backend engineering fundamentals across three intensive project-based bootcamp cohorts (~120 students).',
@@ -218,8 +218,8 @@ export const profile: Profile = {
   education: {
     institution: 'Islamic Azad University',
     program: 'BE in Computer Engineering',
-    period: '2019 – 2020',
-    note: 'Incomplete — left mid-program to focus on software engineering. Military service completed.',
+    period: '2019 - 2020',
+    note: 'Incomplete; left mid-program to focus on software engineering. Military service completed.',
   },
   skills: [
     {
@@ -250,7 +250,7 @@ export const profile: Profile = {
   now: {
     updatedAt: '2026-11',
     intro:
-      'A brief snapshot of what I am focused on right now — both at work and in my own time.',
+      'What I am focused on right now, at work and on my own time.',
     items: [
       {
         area: 'Dobare & Platform Reliability',
@@ -265,12 +265,12 @@ export const profile: Profile = {
       {
         area: 'Open-Source Tooling',
         detail:
-          'Maintaining django-signet, quarry, sidetunnel, and the 911 precision dark-theme suite for Linux and terminal workflows.',
+          'Maintaining django-signet, quarry, sidetunnel, and the 911 dark-theme suite for Linux and terminal workflows.',
       },
       {
         area: 'Away from the Keyboard',
         detail:
-          'Quiet evenings in Tehran, refining my Linux desktop setup on Omarchy, and negotiating desk space with Shadow.',
+          'Evenings in Tehran, refining my Linux desktop setup on Omarchy, and negotiating desk space with Shadow.',
       },
     ],
   },

@@ -15,7 +15,7 @@ interface Props {
 
 const {
   title,
-  description = 'Aryan Hamedani — Backend & Distributed Systems Engineer. Production Django monoliths, PostgreSQL cutovers, Go/Kafka messaging pipelines, and Kubernetes operations.',
+  description = 'Aryan Hamedani, Backend & Distributed Systems Engineer. Production Django monoliths, PostgreSQL cutovers, Go/Kafka messaging pipelines, and Kubernetes operations.',
   canonicalPath,
   ogType = 'website',
   noIndex = false,
@@ -27,8 +27,8 @@ const path = canonicalPath ?? Astro.url.pathname;
 const canonicalUrl = `${siteOrigin}${path.startsWith('/') ? path : `/${path}`}`;
 const fullTitle =
   title === 'Aryan Hamedani'
-    ? 'Aryan Hamedani — Backend & Systems Engineering'
-    : `${title} — Aryan Hamedani`;
+    ? 'Aryan Hamedani | Backend & Systems Engineering'
+    : `${title} | Aryan Hamedani`;
 ---
 
 <!doctype html>
@@ -58,7 +58,7 @@ const fullTitle =
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="Aryan Hamedani — Writing"
+      title="Aryan Hamedani | Writing"
       href="/rss.xml"
     />
 
