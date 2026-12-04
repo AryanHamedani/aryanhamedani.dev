@@ -1,0 +1,26 @@
+---
+title: "Refactoring: Improving the Design of Existing Code"
+author: "Martin Fowler (with Kent Beck)"
+category: "Code Craft"
+rating: 5
+verdict: "One of the highest-return books in software engineering. The habit of small, behavior-preserving steps and the shared vocabulary for code smells age remarkably well."
+status: "read"
+order: 9
+draft: false
+---
+
+Most developers say they are "refactoring" when they are rewriting a module from scratch for three days with half the test suite commented out. Martin Fowler and Kent Beck define refactoring much more strictly: restructuring code in small, verified steps without changing observable behavior.
+
+## Habits that change how you work
+
+The "two hats" rule is simple and surprisingly hard to follow until you practice it. When you wear the refactoring hat, you reorganize structure and keep every test passing without adding features. When you wear the feature hat, you add new behavior without redesigning unrelated code. Separating the two keeps pull requests reviewable and stops half-finished rewrites from blocking urgent fixes.
+
+Chapter 3 ("Bad Smells in Code") and the opening walkthrough are still some of the clearest technical writing in the field. Giving names to common problems (Feature Envy, Primitive Obsession, Divergent Change, Shotgun Surgery) and to concrete fixes (Extract Function, Split Phase, Introduce Parameter Object, Replace Conditional with Polymorphism) turns vague code review debates into specific, actionable edits.
+
+The second edition swaps the original Java examples for JavaScript, which stripped away a lot of classical OOP ceremony and made the mechanics easier to map onto Python, TypeScript, and Go.
+
+## How to read it
+
+Do not try to read the catalog cover to cover like a novel. Read the first four chapters slowly, especially the opening example and the smells chapter, then keep the catalog nearby as a desk reference when you run into an ugly module you need to untangle safely.
+
+Unlike books that preach grand rewrites or rigid architecture diagrams, *Refactoring* fits the reality of working on legacy production code: keep the system green, make the change easy first, then make the easy change.

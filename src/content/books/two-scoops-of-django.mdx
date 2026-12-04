@@ -1,0 +1,31 @@
+---
+title: "Two Scoops of Django 3.x: Best Practices for the Django Web Framework"
+author: "Daniel Roy Greenfeld & Audrey Roy Greenfeld"
+category: "Backend & APIs"
+rating: 4.5
+verdict: "Still the best practical field guide for keeping a Django codebase clean past its first year, as long as you ignore the dated class-based view dogma."
+status: "read"
+order: 2
+draft: false
+---
+
+Django makes it easy to ship a working app in a weekend and just as easy to turn that same app into an unmaintainable tangle six months later. This book is a catalog of habits that prevent the usual second-year Django mess.
+
+## Advice that holds up in production
+
+Several recommendations here save real hours on long-lived projects:
+
+- Split settings into a package (`base.py`, `local.py`, `production.py`) and pull secrets from environment variables instead of scattering `if DEBUG:` branches across one giant `settings.py`.
+- Keep apps small and focused on one clear responsibility. Once a single Django app holds forty models, circular imports and migration conflicts become a weekly ritual.
+- Treat Django signals with suspicion. Signals look clean when you add the first receiver, and then two years later nobody can tell why saving an order triggers three emails and a webhook. Calling an explicit service function from the write path is boring and easy to trace.
+- Avoid `select_related` guesswork and keep query shapes visible in reviews. The book's insistence on inspecting generated SQL and keeping database access out of templates catches N+1 regressions early.
+
+## Parts that feel dated
+
+The heavy push toward Django's generic class-based views (CBVs) and mixin hierarchies has not aged well. Once you stack four mixins onto an `UpdateView`, finding out which method runs `get_queryset()` or checks permissions means jumping through Django's MRO diagram. Most teams I have worked with moved to explicit function views or thin Django REST Framework views that delegate to plain Python service modules.
+
+The "fat models" guidance also needs a boundary. Putting small model invariants and custom QuerySet methods on models works nicely, while stuffing cross-domain workflows, third-party API calls, and Celery dispatches onto a `models.py` file creates thousand-line god classes.
+
+## How I use it now
+
+Because the book targets Django 3.x, ignore the version-specific notes on older tooling and read it for project layout, settings hygiene, migration discipline, and security defaults. If a mid-level Python developer joins a Django team, handing them this book saves months of repeated code review comments.

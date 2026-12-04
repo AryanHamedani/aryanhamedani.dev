@@ -1,0 +1,33 @@
+---
+title: "Learning Domain-Driven Design"
+author: "Vlad Khononov"
+category: "Architecture"
+rating: 5
+verdict: "The clearest modern entry point to DDD. It puts strategic design first and gives a concrete decision tree for when to skip heavy domain modeling."
+status: "read"
+order: 5
+draft: false
+---
+
+For years, recommending Domain-Driven Design to a teammate came with a warning: if you hand them Eric Evans's original book first, they will spend three weeks building elaborate Entity and Repository classes around a plain CRUD admin panel. Vlad Khononov fixes that ordering problem.
+
+## Strategic design before code patterns
+
+Khononov starts with the business problem: splitting a product into core, supporting, and generic subdomains. That distinction immediately answers where engineering effort belongs. You should not hand-craft a complex domain model for generic functionality like authentication or invoice PDF generation; buy it, use a library, or write straightforward CRUD. Save deep modeling for the core subdomain where business rules change every week and set the product apart.
+
+From there, bounded contexts and context mapping (Shared Kernel, Customer-Supplier, Conformist, Anti-Corruption Layer) make immediate sense. An Anti-Corruption Layer is one of the highest-leverage patterns in day-to-day backend work: wrap a messy legacy database or an external payment gateway behind a clean translator so its weird field names and status codes never leak into your core models.
+
+## The complexity decision tree
+
+The single most useful section in the book maps business logic complexity and data structure complexity to four implementation patterns:
+
+- Transaction Script for simple linear procedures.
+- Active Record for data-heavy CRUD with light rules (where standard Django models shine).
+- Domain Model (aggregates, value objects, domain events) for complex invariants and state transitions.
+- Event-Sourced Domain Model when full audit history or temporal queries are first-class requirements.
+
+Having permission from a DDD book to use Transaction Script or Active Record for 70% of your codebase prevents over-engineering.
+
+## Where it rushes
+
+The final chapters cover microservices, event-driven architecture, and Data Mesh at a high altitude. They tie the concepts together nicely, though they read more like a survey than a hands-on guide. Pair those topics with *Software Architecture: The Hard Parts* when you need deeper operational trade-offs.

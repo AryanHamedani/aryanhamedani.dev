@@ -1,0 +1,28 @@
+---
+title: "Software Architecture: The Hard Parts"
+author: "Neal Ford, Mark Richards, Pramod Sadalage & Zhamak Dehghani"
+category: "Architecture"
+rating: 5
+verdict: "The most practical book I have read on distributed systems trade-offs, especially service boundaries, database decomposition, and sagas."
+status: "read"
+order: 4
+draft: false
+---
+
+Architecture books often read like sales brochures for one pattern. This one takes the opposite stance from page one: distributed systems have few universal best practices, mostly trade-offs you measure and live with.
+
+## Why it stays on my desk
+
+The chapters on service granularity are worth the price of the book on their own. Instead of vague advice about "right-sized microservices," the authors lay out concrete disintegrators (independent deployability, fault isolation, different scaling profiles, data security) and integrators (database transactions, workflow choreography overhead, shared code). Putting those forces side by side makes it obvious why splitting a tightly coupled billing and booking flow into two services often creates more failure modes than it solves.
+
+The database decomposition material is just as grounded. Moving from one shared relational database to separate data ownership is where most microservice migrations stall. The book walks through the ugly middle stages: breaking foreign keys across domains, choosing between synchronous lookups, data replication, and in-memory caching, and dealing with distributed transactions through sagas and compensating actions. Every pattern comes with a clear table of what you gain and what breaks.
+
+The contract chapters (strict JSON schemas versus loose consumer-driven contracts) also map directly onto real production incidents where one harmless-looking field rename breaks a downstream worker.
+
+## Minor drawbacks
+
+The recurring fictional company ("Sysops Squad") gives the book a continuous example, though the dialogue scenes can feel padded when you just want the engineering trade-offs. The Data Mesh chapters near the end also assume an enterprise scale with multiple dedicated data and platform teams; a twenty-person engineering org will get far more value from the first two-thirds of the book.
+
+## When to reach for it
+
+Read this before splitting a monolith, before introducing Kafka or RabbitMQ for cross-service workflows, or whenever a team is debating whether two modules should share a database table. It gives you a concrete framework to defend boring, pragmatic choices.

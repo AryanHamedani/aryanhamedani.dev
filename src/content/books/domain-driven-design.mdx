@@ -1,0 +1,30 @@
+---
+title: "Domain-Driven Design: Tackling Complexity in the Heart of Software"
+author: "Eric Evans"
+category: "Architecture"
+rating: 4.5
+verdict: "Foundational and full of concrete modeling insight, though its pacing is backwards and it works better as a second read after Vlad Khononov."
+status: "read"
+order: 6
+draft: false
+---
+
+Eric Evans's "Blue Book" gave software engineering most of the vocabulary we now take for granted when modeling messy business domains: ubiquitous language, aggregates, value objects, bounded contexts, and anti-corruption layers. Reading the original source is still worthwhile because many online summaries flatten these ideas into rigid folder structures.
+
+## What holds up
+
+The strongest thread running through the book is ubiquitous language. When product managers, support staff, and backend engineers use three different words for the same concept (say, "booking," "appointment," and "reservation"), the mismatch shows up directly in the schema, API routes, and bug reports. Matching the code's nouns and verbs to how domain experts talk removes a whole class of translation bugs.
+
+Evans's chapters on strategic design (Part IV) have aged better than almost anything else from 2003. Recognizing that one unified enterprise data model is a myth, drawing explicit boundaries between contexts, and being honest about upstream/downstream power dynamics between teams is practical advice for any growing engineering organization.
+
+The modeling walkthroughs (like the cargo shipping examples) also show something tutorials rarely show: a good domain model almost never arrives on the first pass. It comes from iterating with domain experts and noticing when an implicit concept (like a routing policy or a specification) deserves to become an explicit object.
+
+## Where it drags
+
+The structure works against first-time readers. Evans puts the tactical OOP patterns (Entities, Value Objects, Services, Repositories, Factories) in the first half and leaves strategic design for the second half. Because the code examples are written in early-2000s Java, many readers walk away thinking DDD is mostly about writing Java repository boilerplate and banning anemic models everywhere.
+
+It is also a dense, slow book. Some chapters spend twenty pages explaining ideas that modern writers express in four.
+
+## How to approach it
+
+Read Vlad Khononov's *Learning Domain-Driven Design* first to get the map. Come to Evans afterwards when you are wrestling with a genuinely tangled core domain and want deeper examples of how to distill rules into clear abstractions.

@@ -1,0 +1,28 @@
+---
+title: "Designing APIs with Swagger and OpenAPI"
+author: "Joshua S. Ponelat & Lukas L. Rosenstock"
+category: "Backend & APIs"
+rating: 4
+verdict: "A solid, practical guide to design-first HTTP APIs and treating OpenAPI specs as reviewed contracts instead of afterthought docs."
+status: "read"
+order: 3
+draft: false
+---
+
+Most teams generate an OpenAPI schema only after the endpoints are already live, which turns Swagger UI into a mirror of whatever serializer quirks happened to ship first. Ponelat and Rosenstock walk through the opposite workflow: write the API contract first, review it with consumers, and let code follow the spec.
+
+## What makes the book useful
+
+The book teaches OpenAPI 3 syntax cleanly without reading like a dry reference manual. More importantly, it walks through the actual design work that happens before YAML gets written: mapping user stories to resources, choosing consistent error shapes, handling pagination and filtering, and deciding what counts as a breaking change.
+
+The chapters on schema reuse (`$ref`, components, shared error models) and API reviews are immediately applicable on teams with separate web, mobile, and backend developers. Catching an awkward nested payload or a missing status code during a 20-minute spec review is far cheaper than versioning an endpoint after an iOS release is already in the App Store.
+
+## Friction in day-to-day backend work
+
+Writing and maintaining large OpenAPI files by hand gets tedious fast. In FastAPI or Django REST Framework (with `drf-spectacular`), generating the OpenAPI schema directly from typed serializers or Pydantic models prevents the worst failure mode of hand-written specs: documentation silently drifting from runtime behavior.
+
+The middle ground that works best in practice is using the book's design-first habit for new domains and breaking changes (drafting and reviewing the request/response contract in a PR before coding), then enforcing that contract from code with schema diff checks in CI so nobody breaks clients by accident.
+
+## Who should read it
+
+Read this if your team argues over REST conventions in every pull request, or if frontend and mobile engineers constantly get surprised by undocumented backend payload changes. If you already run contract tests and strict schema generation, you can skim the tooling chapters and focus on the design and review workflow.

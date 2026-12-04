@@ -1,0 +1,28 @@
+---
+title: "Clean Code: A Handbook of Agile Software Craftsmanship"
+author: "Robert C. Martin"
+category: "Code Craft"
+rating: 3.5
+verdict: "Worth reading early in your career for naming, boundaries, and testing habits, though its tiny-function dogma hurts readability in real codebases."
+status: "read"
+order: 7
+draft: false
+---
+
+Few programming books have shaped as many code reviews as *Clean Code*, for better and for worse. Reading it after a decade of working on production backends feels very different from reading it as a junior developer.
+
+## What still holds up
+
+The chapters on naming, boundaries around third-party code, and readable unit tests remain solid advice. Wrapping an external payment SDK or SMS provider behind a small internal interface so vendor quirks stay in one place pays off every single time a vendor changes an endpoint or breaks a library release.
+
+The reminder to avoid hidden side effects in functions with innocent-looking names (like `check_password()` secretly initializing a session) also prevents subtle bugs. So does keeping comments focused on why a strange workaround exists instead of restating what the next line of code already says.
+
+## Where the dogma backfires
+
+The most famous rule in the book, chopping every function down to three to five lines, often makes production code harder to read. When you break a straightforward 40-line checkout handler into twelve tiny private helpers, a reader has to bounce up and down the file to follow one linear flow. Shallow helpers with vague names hide control flow instead of clarifying it.
+
+The book's Java-era OOP habits also clash with modern Python and Go. To keep parameter lists short, Martin routinely moves variables onto mutable instance fields on a class. That trades an obvious function signature for hidden shared state across methods. Some of the refactored examples in the book (like the `PrimeGenerator` rewrite) end up longer and harder to follow than the code they started from.
+
+## How to read it today
+
+Read it with a skeptical filter, and pair it with Martin Fowler's *Refactoring* or John Ousterhout's *A Philosophy of Software Design*. Take the care for naming, boundary isolation, and test hygiene; ignore the strict line-count rules and the bias toward tiny, fragmented methods.

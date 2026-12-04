@@ -1,0 +1,28 @@
+---
+title: "Design Patterns: Elements of Reusable Object-Oriented Software"
+author: "Erich Gamma, Richard Helm, Ralph Johnson & John Vlissides"
+category: "Code Craft"
+rating: 4
+verdict: "Essential for its shared engineering vocabulary and composition-over-inheritance principles, even though many of its C++ class patterns collapse into plain functions in modern languages."
+status: "read"
+order: 10
+draft: false
+---
+
+The Gang of Four book is over thirty years old, and you feel its age in the C++ and Smalltalk code samples. Even so, it remains worth reading because half the vocabulary senior engineers use in design reviews came from these pages.
+
+## What still earns its keep
+
+Chapter 1 holds the best advice in the entire book: program to an interface instead of an implementation, and favor object composition over class inheritance. Following those two rules alone prevents the brittle five-level inheritance trees that show up in older OOP codebases.
+
+The other useful contribution is shared shorthand. Saying "put an Adapter around the upstream webhook payload," "use a Facade for the billing subsystem," or "split the pricing rules into a Strategy" communicates a structural shape in one sentence. Structural and behavioral patterns like Adapter, Decorator, Facade, Proxy, and State still show up constantly in backend services, HTTP middlewares, and workflow engines.
+
+## What feels dated in Python and Go
+
+Several patterns in the catalog exist because 1990s C++ lacked first-class functions, closures, generators, and sum types. Strategy and Command often turn into a single callable or a dictionary mapping keys to functions in Python. Iterator is built into the language (`__iter__`, `yield`). In Go, small implicit interfaces make factories and abstract hierarchies mostly unnecessary.
+
+Singleton also deserves a warning label: in practice it usually behaves like a hidden global variable that leaks state between unit tests and makes concurrency harder to reason about. Passing dependencies explicitly at startup is almost always cleaner.
+
+## How to use the book
+
+Read the introduction carefully and skim the catalog so you recognize the shapes and trade-offs. Let patterns emerge when duplication or coupling forces your hand, instead of inventing an Abstract Factory on day one of a new project.

@@ -1,0 +1,28 @@
+---
+title: "Clean Architecture: A Craftsman's Guide to Software Structure and Design"
+author: "Robert C. Martin"
+category: "Architecture"
+rating: 3.5
+verdict: "The dependency rule is solid engineering advice, while the concentric-layer ceremony and 'the database is a detail' mantra routinely lead teams into unnecessary boilerplate."
+status: "read"
+order: 8
+draft: false
+---
+
+*Clean Architecture* collects Robert C. Martin's talks and essays on boundaries, dependency direction, and component coupling into one volume. The central principle is sound, even though the way teams apply the diagram often goes sideways.
+
+## The useful principle
+
+The Dependency Rule is the idea worth keeping: business rules should point inward, away from HTTP frameworks, CLI parsers, background job runners, and external vendor clients. If your booking cancellation policy lives in a plain Python module with clear inputs and outputs, you can test it in milliseconds without spinning up Django views, serializers, or mock HTTP requests.
+
+The sections on component cohesion and avoiding cyclic dependencies between packages are also practical once a monolith grows past a few dozen modules. Drawing clear lines between high-level policy and low-level plumbing makes upgrades and rewrites far less painful.
+
+## Where it goes too far
+
+Almost half the book is a long warm-up covering structured programming, object-oriented basics, and SOLID principles before getting to architecture at all. When the concentric circles diagram arrives, many readers treat it as a mandatory folder layout: controllers, presenters, interactors, input boundaries, output boundaries, entity gateways, and mapper classes for every simple CRUD screen.
+
+The line that causes the most trouble in backend systems is "the database is a detail." In a PostgreSQL-backed service, the database is rarely an interchangeable detail. Unique constraints, transactional isolation levels, row locks, partial indexes, and query plans are core parts of correctness and performance. Hiding Django ORM or SQL behind three layers of abstract repositories and DTO mappers rarely lets you swap databases for free, and it almost always hides N+1 queries and transaction boundaries where bugs live.
+
+## When it helps
+
+Use the dependency direction to keep business logic decoupled from web frameworks and third-party APIs. Skip the five-layer abstraction pyramid on standard relational backends, and let your database do the transactional work it was built for.
