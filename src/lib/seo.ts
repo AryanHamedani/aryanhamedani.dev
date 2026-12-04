@@ -20,6 +20,7 @@ export const EXCLUDED_SITEMAP_PATHS = new Set([
   '/404',
   '/404/',
   '/404.html',
+  '/sitemap.xml',
 ]);
 
 /**

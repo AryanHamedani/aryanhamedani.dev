@@ -3,4 +3,5 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
+Sitemap: https://aryanhamedani.dev/sitemap.xml
 Sitemap: https://aryanhamedani.dev/sitemap-index.xml

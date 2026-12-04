@@ -30,6 +30,7 @@ describe('SEO helpers', () => {
     expect(shouldIncludeInSitemap('https://aryanhamedani.dev/404/')).toBe(false);
     expect(shouldIncludeInSitemap('https://aryanhamedani.dev/404.html')).toBe(false);
     expect(shouldIncludeInSitemap('https://aryanhamedani.dev/api/notes')).toBe(false);
+    expect(shouldIncludeInSitemap('https://aryanhamedani.dev/sitemap.xml')).toBe(false);
   });
 
   it('escapes < as \\u003c in serialized JSON-LD while remaining valid JSON', () => {
