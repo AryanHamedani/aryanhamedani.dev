@@ -114,6 +114,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
@@ -123,7 +127,21 @@ html {
   scroll-padding-top: calc(var(--nav-height) + 1.5rem);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 body {
@@ -205,6 +223,14 @@ select:focus-visible {
   top: 0.75rem;
 }
 
+@media (max-width: 940px) {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --nav-height: 60px;
+  }
+}
+
 /* Containers — Unix manual / personal engineering weblog proportions */
 .container-editorial {
   width: min(100% - 2.5rem, 960px);
@@ -213,19 +239,29 @@ select:focus-visible {
 
 @media (max-width: 639px) {
   .container-editorial {
-    width: calc(100% - 2rem);
+    width: calc(
+      100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
   }
 }
 
 .container-reading {
   width: 100%;
   max-width: 72ch;
+  min-width: 0;
   margin-inline: auto;
 }
 
 .page-shell {
   padding-top: 2.75rem;
   padding-bottom: 4.5rem;
+}
+
+@media (max-width: 639px) {
+  .page-shell {
+    padding-top: 1.75rem;
+    padding-bottom: 3rem;
+  }
 }
 
 /* Terminal Section Heading / Eyebrow */
@@ -326,7 +362,19 @@ select:focus-visible {
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    color 140ms ease;
+    color 140ms ease,
+    transform 100ms ease-out;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+    padding: 0.55rem 0.95rem;
+  }
 }
 
 .btn:disabled {
@@ -455,6 +503,15 @@ select:focus-visible {
   line-height: 1.65;
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  .field-input,
+  .field-textarea,
+  .field-select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
+
 .hp-field {
   position: absolute;
   left: -9999px;
@@ -487,6 +544,8 @@ select:focus-visible {
 
 /* Long-form Technical Prose (Case Studies, Postmortems, Writing) */
 .editorial-prose {
+  min-width: 0;
+  overflow-wrap: break-word;
   color: var(--ink-primary);
   font-size: 0.9375rem;
   line-height: 1.75;
@@ -581,11 +640,18 @@ select:focus-visible {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   color: var(--cyan);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .editorial-prose pre {
+  max-width: 100%;
   padding: 1rem 1.15rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   background-color: var(--code-bg) !important;
   color: var(--code-ink);
   border: 1px solid var(--border-default);
@@ -594,20 +660,34 @@ select:focus-visible {
   line-height: 1.65;
 }
 
+@media (max-width: 639px) {
+  .editorial-prose pre {
+    padding: 0.85rem 0.9rem;
+    font-size: 0.8125rem;
+  }
+}
+
 .editorial-prose pre code {
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
   font-size: inherit;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .editorial-prose table {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   font-size: 0.84375rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   display: block;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
 }
 
 .editorial-prose th,
@@ -624,6 +704,7 @@ select:focus-visible {
   letter-spacing: 0.04em;
   color: var(--ink-muted);
   background-color: var(--bg-sunken);
+  white-space: nowrap;
 }
 
 .editorial-prose hr {

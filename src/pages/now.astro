@@ -67,7 +67,8 @@ import { profile } from '../data/profile';
   .now-meta {
     margin-top: 0.85rem;
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
     font-size: 0.75rem;
     color: var(--ink-muted);
   }
@@ -80,6 +81,12 @@ import { profile } from '../data/profile';
 
   .now-card {
     padding: 1.25rem 1.35rem;
+  }
+
+  @media (max-width: 639px) {
+    .now-card {
+      padding: 1rem;
+    }
   }
 
   .now-card-head {

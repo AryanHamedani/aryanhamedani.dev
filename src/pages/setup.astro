@@ -201,18 +201,26 @@ const setupSections = [
     margin-top: 1.1rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    gap: 0.4rem 0.55rem;
     font-size: 0.78rem;
   }
 
   .setup-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0.2rem 0.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
     color: var(--ink-muted);
     text-decoration: none;
-    transition: color 140ms ease;
+    transition: color 140ms ease, border-color 140ms ease;
   }
 
   .setup-jump a:hover {
     color: var(--accent);
+    border-color: var(--accent);
   }
 
   .setup-sections {
@@ -246,6 +254,12 @@ const setupSections = [
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
+  }
+
+  @media (max-width: 639px) {
+    .setup-card {
+      padding: 1rem;
+    }
   }
 
   .setup-card__top {

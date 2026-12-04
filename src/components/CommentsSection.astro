@@ -160,6 +160,7 @@ const { slug } = Astro.props;
     font-size: 0.875rem;
     color: var(--ink-primary);
     white-space: pre-wrap;
+    overflow-wrap: break-word;
     line-height: 1.7;
   }
 
@@ -168,6 +169,16 @@ const { slug } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  @media (max-width: 639px) {
+    .comment-form {
+      padding: 1rem;
+    }
+
+    .form-actions .btn {
+      width: 100%;
+    }
   }
 
   .comment-form-title {

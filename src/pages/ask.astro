@@ -139,17 +139,32 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
 
   .checkbox-row {
     display: flex;
-    align-items: center;
-    gap: 0.55rem;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding-block: 0.35rem;
     font-size: 0.8125rem;
+    line-height: 1.5;
     color: var(--ink-secondary);
     cursor: pointer;
   }
 
   .checkbox-row input {
     accent-color: var(--accent);
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 639px) {
+    .form-card {
+      padding: 1rem;
+    }
+
+    .form-actions .btn {
+      width: 100%;
+    }
   }
 
   .form-actions {
@@ -217,6 +232,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
     font-size: 0.875rem;
     color: var(--ink-display);
     white-space: pre-wrap;
+    overflow-wrap: break-word;
     line-height: 1.7;
   }
 
@@ -241,6 +257,7 @@ import TurnstileWidget from '../components/TurnstileWidget.astro';
     font-size: 0.84375rem;
     color: var(--ink-primary);
     white-space: pre-wrap;
+    overflow-wrap: break-word;
     line-height: 1.7;
   }
 

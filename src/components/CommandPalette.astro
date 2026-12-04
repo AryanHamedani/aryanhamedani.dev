@@ -118,18 +118,26 @@ const items: CommandItem[] = [
         placeholder="jump to page, postmortem, repo, or action..."
         autocomplete="off"
         spellcheck="false"
+        enterkeyhint="search"
         aria-label="Search site and commands"
       />
-      <kbd class="cmd-esc">ESC</kbd>
+      <button
+        type="button"
+        class="cmd-esc"
+        data-close-command-palette
+        aria-label="Close command palette"
+      >
+        ESC
+      </button>
     </div>
 
     <div id="command-palette-results" class="cmd-results" role="listbox" aria-label="Search results">
     </div>
 
     <div class="cmd-footer">
-      <span class="font-mono-meta">↑/↓ move</span>
-      <span class="font-mono-meta">Enter open</span>
-      <span class="font-mono-meta">Esc close</span>
+      <span class="font-mono-meta cmd-kbd-hint">↑/↓ move</span>
+      <span class="font-mono-meta cmd-kbd-hint">Enter open</span>
+      <span class="font-mono-meta cmd-kbd-hint">Esc close</span>
       <span class="font-mono-meta" id="command-palette-status"></span>
     </div>
   </div>
@@ -162,6 +170,9 @@ const items: CommandItem[] = [
   .cmd-dialog {
     width: 100%;
     max-width: 620px;
+    max-height: calc(100dvh - 4rem);
+    display: flex;
+    flex-direction: column;
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
@@ -173,9 +184,10 @@ const items: CommandItem[] = [
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.8rem 1rem;
+    padding: 0.75rem 0.9rem;
     border-bottom: 1px solid var(--border-subtle);
     background-color: var(--bg-canvas);
+    flex-shrink: 0;
   }
 
   .cmd-prompt {
@@ -187,6 +199,7 @@ const items: CommandItem[] = [
 
   .cmd-input {
     flex: 1;
+    min-width: 0;
     background: transparent;
     border: 0;
     color: var(--ink-display);
@@ -200,18 +213,35 @@ const items: CommandItem[] = [
   }
 
   .cmd-esc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    min-width: 38px;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    padding: 0.12rem 0.35rem;
+    padding: 0.15rem 0.45rem;
     color: var(--ink-muted);
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+
+  .cmd-esc:hover,
+  .cmd-esc:active {
+    color: var(--accent);
+    border-color: var(--border-strong);
   }
 
   .cmd-results {
-    max-height: min(56vh, 420px);
+    flex: 1 1 auto;
+    max-height: min(56dvh, 420px);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 0.45rem;
   }
 
@@ -298,11 +328,52 @@ const items: CommandItem[] = [
     background-color: var(--bg-sunken);
     font-size: 0.72rem;
     color: var(--ink-muted);
+    flex-shrink: 0;
   }
 
   #command-palette-status {
     margin-inline-start: auto;
     color: var(--ok);
+  }
+
+  @media (max-width: 639px) {
+    .cmd-backdrop {
+      padding: max(0.75rem, env(safe-area-inset-top, 0px)) 0.75rem
+        max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    .cmd-dialog {
+      max-height: calc(100dvh - 1.5rem);
+    }
+
+    .cmd-results {
+      max-height: calc(100dvh - 7.5rem);
+    }
+
+    .cmd-esc {
+      min-height: 36px;
+      min-width: 44px;
+      font-size: 0.75rem;
+    }
+
+    :global(.cmd-item) {
+      min-height: 48px;
+      padding: 0.6rem 0.7rem;
+    }
+  }
+
+  @media (max-width: 767px), (pointer: coarse) {
+    .cmd-input {
+      font-size: 16px;
+    }
+
+    .cmd-kbd-hint {
+      display: none;
+    }
+
+    .cmd-footer:has(#command-palette-status:empty) {
+      display: none;
+    }
   }
 </style>
 
@@ -467,6 +538,10 @@ const items: CommandItem[] = [
 
   document.querySelectorAll('[data-open-command-palette]').forEach((trigger) => {
     trigger.addEventListener('click', openPalette);
+  });
+
+  document.querySelectorAll('[data-close-command-palette]').forEach((closer) => {
+    closer.addEventListener('click', closePalette);
   });
 
   backdrop?.addEventListener('click', (event) => {

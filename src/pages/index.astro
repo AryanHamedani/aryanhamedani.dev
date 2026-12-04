@@ -238,6 +238,7 @@ const featuredProjects = projectEntries
   .term-hero__prompt {
     font-size: 0.8125rem;
     margin-bottom: 0.85rem;
+    overflow-wrap: anywhere;
   }
 
   .prompt-user {
@@ -322,10 +323,14 @@ const featuredProjects = projectEntries
   }
 
   /* 01 / Selected Systems */
+  #systems .term-section-head,
+  #writing .term-section-head {
+    margin-bottom: 0;
+  }
+
   .entry-list {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--border-subtle);
   }
 
   .entry-row {
@@ -349,8 +354,8 @@ const featuredProjects = projectEntries
   .entry-row__meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.9rem;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
     font-size: 0.75rem;
     color: var(--ink-muted);
   }
@@ -358,10 +363,13 @@ const featuredProjects = projectEntries
   .entry-idx {
     color: var(--accent);
     font-weight: 600;
+    flex-shrink: 0;
   }
 
   .entry-slug {
     color: var(--cyan);
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .entry-period {
@@ -369,7 +377,24 @@ const featuredProjects = projectEntries
   }
 
   @media (max-width: 639px) {
+    .home-shell {
+      padding-top: 1.75rem;
+    }
+
+    .term-hero {
+      padding-bottom: 1.9rem;
+    }
+
+    .home-section {
+      padding-top: 2.15rem;
+    }
+
+    .entry-row {
+      padding: 1rem 0.5rem;
+    }
+
     .entry-period {
+      flex-basis: 100%;
       margin-inline-start: 0;
     }
   }
@@ -405,7 +430,6 @@ const featuredProjects = projectEntries
   .writing-list {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--border-subtle);
   }
 
   .writing-row {
@@ -476,6 +500,7 @@ const featuredProjects = projectEntries
   @media (max-width: 639px) {
     .writing-row {
       grid-template-columns: 1fr;
+      padding: 1rem 0.5rem;
     }
 
     .writing-row__left {

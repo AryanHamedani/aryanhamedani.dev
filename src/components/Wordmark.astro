@@ -10,6 +10,18 @@ const asciiFull = [
   '├─┤ ├┬┘ └┬┘ ├─┤ │││    ├─┤ ├─┤ │││ ├┤   ││ ├─┤ │││ │',
   '┴ ┴ ┴└─  ┴  ┴ ┴ ┘└┘    ┴ ┴ ┴ ┴ ┴ ┴ └─┘ ─┴┘ ┴ ┴ ┘└┘ ┴',
 ].join('\n');
+
+const asciiFirst = [
+  '┌─┐ ┬─┐ ┬ ┬ ┌─┐ ┌┐┌',
+  '├─┤ ├┬┘ └┬┘ ├─┤ │││',
+  '┴ ┴ ┴└─  ┴  ┴ ┴ ┘└┘',
+].join('\n');
+
+const asciiLast = [
+  '┬ ┬ ┌─┐ ┌┬┐ ┌─┐ ┌┬┐ ┌─┐ ┌┐┌ ┬',
+  '├─┤ ├─┤ │││ ├┤   ││ ├─┤ │││ │',
+  '┴ ┴ ┴ ┴ ┴ ┴ └─┘ ─┴┘ ┴ ┴ ┘└┘ ┴',
+].join('\n');
 ---
 
 {
@@ -19,7 +31,11 @@ const asciiFull = [
     </span>
   ) : (
     <div class="wm wm--hero">
-      <pre class="ascii-logo" aria-hidden="true">{asciiFull}</pre>
+      <pre class="ascii-logo ascii-logo--wide" aria-hidden="true">{asciiFull}</pre>
+      <div class="ascii-logo-stack" aria-hidden="true">
+        <pre class="ascii-logo ascii-logo--line">{asciiFirst}</pre>
+        <pre class="ascii-logo ascii-logo--line">{asciiLast}</pre>
+      </div>
     </div>
   )
 }
@@ -30,7 +46,7 @@ const asciiFull = [
     display: inline-flex;
     align-items: center;
     font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: 0.9rem;
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--ink-display);
@@ -55,8 +71,10 @@ const asciiFull = [
     transition: color 140ms ease;
   }
 
-  .wm--header:hover .wm__first {
-    color: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    .wm--header:hover .wm__first {
+      color: var(--accent);
+    }
   }
 
   /* Crisp ASCII art logotype in Hero */
@@ -69,7 +87,6 @@ const asciiFull = [
     margin: 0;
     padding: 0;
     font-family: var(--font-mono);
-    font-size: clamp(0.56rem, 2.15vw, 1.04rem);
     font-weight: 600;
     line-height: 1.12;
     letter-spacing: 0;
@@ -93,8 +110,35 @@ const asciiFull = [
     animation: ascii-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .wm--hero:hover .ascii-logo {
-    background-position: 0% 0;
+  .ascii-logo--wide {
+    font-size: clamp(0.74rem, 2.05vw, 1.04rem);
+  }
+
+  .ascii-logo-stack {
+    display: none;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .ascii-logo--line {
+    font-size: clamp(0.84rem, 4.6vw, 1.18rem);
+    line-height: 1.1;
+  }
+
+  @media (max-width: 639px) {
+    .ascii-logo--wide {
+      display: none;
+    }
+
+    .ascii-logo-stack {
+      display: flex;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wm--hero:hover .ascii-logo {
+      background-position: 0% 0;
+    }
   }
 
   @keyframes ascii-reveal {

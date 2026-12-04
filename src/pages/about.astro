@@ -263,8 +263,9 @@ const aboutJsonLd = buildAboutJsonLd();
   .about-channel-pill {
     display: inline-flex;
     align-items: center;
+    min-height: 36px;
     gap: 0.4rem;
-    padding: 0.25rem 0.55rem;
+    padding: 0.35rem 0.65rem;
     font-size: 0.75rem;
     color: var(--ink-secondary);
     background-color: var(--bg-surface);
@@ -333,6 +334,20 @@ const aboutJsonLd = buildAboutJsonLd();
   @media (max-width: 560px) {
     .timeline-meta {
       align-items: flex-start;
+    }
+
+    .progression-item {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .timeline-card,
+    .skill-card,
+    .edu-card,
+    .personal-card {
+      padding: 1rem;
     }
   }
 

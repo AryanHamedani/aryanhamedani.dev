@@ -66,7 +66,7 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
 <style>
   .page-header {
     max-width: 72ch;
-    margin-bottom: 2.25rem;
+    margin-bottom: 0;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--border-subtle);
   }
@@ -96,7 +96,6 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
     display: flex;
     flex-direction: column;
     max-width: 74ch;
-    border-top: 1px solid var(--border-subtle);
   }
 
   .post-row {
@@ -108,6 +107,12 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
     transition:
       background-color 140ms ease,
       border-color 140ms ease;
+  }
+
+  @media (max-width: 639px) {
+    .post-row {
+      padding: 1rem 0.5rem;
+    }
   }
 
   .post-row:hover {

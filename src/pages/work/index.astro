@@ -97,12 +97,18 @@ const workEntries = (await getCollection('work', ({ data }) => !data.draft)).sor
     text-decoration: none;
   }
 
+  @media (max-width: 639px) {
+    .work-card {
+      padding: 1rem;
+    }
+  }
+
   .work-card-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.45rem 0.75rem;
     margin-bottom: 0.6rem;
     font-size: 0.75rem;
   }
@@ -110,6 +116,7 @@ const workEntries = (await getCollection('work', ({ data }) => !data.draft)).sor
   .work-index {
     color: var(--accent);
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   .work-meta {

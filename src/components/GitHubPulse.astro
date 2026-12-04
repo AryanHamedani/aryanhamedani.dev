@@ -52,7 +52,7 @@
 
   .pulse-term__bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
@@ -63,9 +63,17 @@
   }
 
   .pulse-term__cmd {
+    min-width: 0;
+    flex: 1;
     color: var(--ink-secondary);
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     white-space: nowrap;
+  }
+
+  .pulse-term__cmd::-webkit-scrollbar {
+    display: none;
   }
 
   .pulse-term__prompt {
@@ -158,12 +166,23 @@
   }
 
   @media (max-width: 639px) {
+    .pulse-term__bar {
+      padding: 0.65rem 0.85rem;
+    }
+
     :global(.pulse-row) {
       grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.35rem 0.75rem;
+      padding: 0.75rem 0.85rem;
     }
 
     :global(.pulse-row__lang) {
       grid-column: 1 / -1;
+    }
+
+    :global(.pulse-row__name),
+    :global(.pulse-row__desc) {
+      overflow-wrap: break-word;
     }
   }
 </style>
