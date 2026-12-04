@@ -2,11 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { profile } from '../data/profile';
+import { buildAboutJsonLd } from '../lib/seo';
+
+const aboutJsonLd = buildAboutJsonLd();
 ---
 
 <BaseLayout
   title="About"
   description="Background, engineering timeline, technical stack, location, availability, and resume for Aryan Hamedani."
+  canonicalPath="/about/"
+  jsonLd={aboutJsonLd}
 >
   <div class="container-editorial page-shell">
     <div class="container-reading">

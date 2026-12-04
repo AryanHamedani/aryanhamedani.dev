@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBooksCollectionJsonLd } from '../../lib/seo';
 
 const books = (await getCollection('books', ({ data }) => !data.draft)).sort((a, b) => {
   if (a.data.status !== b.data.status) return a.data.status === 'reading' ? -1 : 1;
@@ -11,11 +12,23 @@ const books = (await getCollection('books', ({ data }) => !data.draft)).sort((a,
 
 const readingNow = books.filter((b) => b.data.status === 'reading');
 const finished = books.filter((b) => b.data.status === 'read');
+const pageDescription =
+  'Technical books read by Aryan Hamedani, with practical engineering notes and honest verdicts on what holds up in production.';
+const booksJsonLd = buildBooksCollectionJsonLd({
+  description: pageDescription,
+  books: books.map((book) => ({
+    id: book.id,
+    title: book.data.title,
+    author: book.data.author,
+  })),
+});
 ---
 
 <BaseLayout
   title="Books"
-  description="Technical and non-fiction books read by Aryan Hamedani, with concise engineering notes and verdicts."
+  description={pageDescription}
+  canonicalPath="/books/"
+  jsonLd={booksJsonLd}
 >
   <div class="container-editorial page-shell">
     <header class="page-header">

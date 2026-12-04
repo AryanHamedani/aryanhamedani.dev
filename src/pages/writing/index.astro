@@ -10,7 +10,8 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
 
 <BaseLayout
   title="Writing"
-  description="Technical essays, postmortems, and field notes on backend architecture, databases, reliability, and engineering management."
+  description="Technical essays, postmortems, and field notes on backend architecture, PostgreSQL, Django, distributed reliability, and engineering management."
+  canonicalPath="/writing/"
 >
   <div class="container-editorial page-shell">
     <header class="page-header">

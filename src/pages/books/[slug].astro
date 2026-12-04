@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBookReviewJsonLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const books = await getCollection('books', ({ data }) => !data.draft);
@@ -12,12 +13,26 @@ export async function getStaticPaths() {
 
 const { book } = Astro.props;
 const { Content } = await render(book);
+const description =
+  book.data.verdict ?? `Reading notes on ${book.data.title} by ${book.data.author}.`;
+const jsonLd = buildBookReviewJsonLd({
+  slug: book.id,
+  title: book.data.title,
+  author: book.data.author,
+  verdict: book.data.verdict,
+  rating: book.data.rating,
+  yearRead: book.data.yearRead,
+});
 ---
 
 <BaseLayout
   title={`${book.data.title} | Books`}
-  description={book.data.verdict ?? `Reading notes on ${book.data.title} by ${book.data.author}.`}
+  description={description}
+  canonicalPath={`/books/${book.id}/`}
   ogType="article"
+  publishedTime={book.data.yearRead ? `${book.data.yearRead}-01-01T00:00:00.000Z` : undefined}
+  articleTags={[book.data.category]}
+  jsonLd={jsonLd}
 >
   <article class="container-editorial page-shell">
     <div class="container-reading">

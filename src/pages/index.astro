@@ -4,8 +4,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GitHubPulse from '../components/GitHubPulse.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Icon from '../components/Icon.astro';
-import { profile } from '../data/profile';
 import { estimateReadingTime, formatIsoDate } from '../lib/format';
+import { buildHomeJsonLd } from '../lib/seo';
+
+const homeJsonLd = buildHomeJsonLd();
 
 const [workEntries, writingEntries, projectEntries] = await Promise.all([
   getCollection('work', ({ data }) => !data.draft),
@@ -27,7 +29,12 @@ const featuredProjects = projectEntries
   .slice(0, 6);
 ---
 
-<BaseLayout title="Aryan Hamedani" description={profile.subheadline}>
+<BaseLayout
+  title="Aryan Hamedani"
+  description="Backend and distributed systems engineer building production Python/Django monoliths, Go/Kafka pipelines, PostgreSQL migrations, and Kubernetes clusters."
+  canonicalPath="/"
+  jsonLd={homeJsonLd}
+>
   <div class="container-editorial home-shell">
     <!-- Terminal Identity / Hero -->
     <section class="term-hero" aria-labelledby="hero-h">

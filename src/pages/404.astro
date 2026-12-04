@@ -2,7 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404: Not Found" noIndex={true}>
+<BaseLayout
+  title="404: Not Found"
+  description="The requested page on aryanhamedani.dev does not exist or has moved."
+  noindex={true}
+>
   <div class="container-editorial not-found-shell">
     <span class="eyebrow">exit 404</span>
     <h1 class="not-found-title">No such file or directory.</h1>

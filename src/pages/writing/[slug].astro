@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CommentsSection from '../../components/CommentsSection.astro';
 import { estimateReadingTime, formatIsoDate } from '../../lib/format';
+import { buildBlogPostingJsonLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing', ({ data }) => !data.draft);
@@ -14,12 +15,26 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const jsonLd = buildBlogPostingJsonLd({
+  title: post.data.title,
+  description: post.data.description,
+  slug: post.id,
+  pubDate: post.data.pubDate,
+  updatedDate: post.data.updatedDate,
+  lang: post.data.lang,
+  tags: post.data.tags,
+});
 ---
 
 <BaseLayout
   title={post.data.title}
   description={post.data.description}
+  canonicalPath={`/writing/${post.id}/`}
   ogType="article"
+  publishedTime={post.data.pubDate}
+  modifiedTime={post.data.updatedDate ?? post.data.pubDate}
+  articleTags={post.data.tags}
+  jsonLd={jsonLd}
 >
   <article class="container-editorial page-shell">
     <div class="container-reading">

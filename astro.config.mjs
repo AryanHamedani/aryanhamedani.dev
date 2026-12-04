@@ -4,6 +4,16 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
+const EXCLUDED_SITEMAP_PATHS = new Set([
+  '/admin',
+  '/admin/',
+  '/notes/submit',
+  '/notes/submit/',
+  '/404',
+  '/404/',
+  '/404.html',
+]);
+
 export default defineConfig({
   site: 'https://aryanhamedani.dev',
   output: 'static',
@@ -11,7 +21,17 @@ export default defineConfig({
   adapter: cloudflare({
     imageService: 'passthrough',
   }),
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        if (EXCLUDED_SITEMAP_PATHS.has(pathname)) return false;
+        if (pathname.startsWith('/admin/') || pathname.startsWith('/api/')) return false;
+        return true;
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },
